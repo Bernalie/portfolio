@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Shoot: Street Showdown</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        .font-display {
+            font-family: 'Chakra Petch', sans-serif;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background-color: #0a0a0a;
+            border-radius: 0.75rem;
+        }
+        .red-glow {
+            box-shadow: 0 0 25px rgba(220, 38, 38, 0.35);
+        }
+        .btn-action {
+            transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .btn-action:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 bg-black text-white">
+
+    <!-- Main Game Container -->
+    <div class="w-full max-w-4xl flex flex-col gap-3">
+        
+        <!-- Top Header & Live HUD -->
+        <header class="flex flex-wrap items-center justify-between gap-3 bg-neutral-950 border border-red-900/60 rounded-xl p-3 sm:px-5 red-glow">
+            <div class="flex items-center gap-3">
+                <div class="w-3 h-8 bg-red-600 rounded-sm"></div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display text-xl sm:text-2xl font-bold tracking-wider uppercase text-white">
+                            Team Shoot <span class="text-red-500">// Street</span>
+                        </h1>
+                        <span id="hud-level-badge" class="bg-red-600 text-white font-display text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded uppercase tracking-wider">
+                            LVL 1
+                        </span>
+                    </div>
+                    <p class="text-xs text-neutral-400">Police Squad vs. Street Gang</p>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="flex items-center gap-4 sm:gap-6">
+                <!-- Health Bar -->
+                <div class="flex flex-col gap-1 min-w-[110px] sm:min-w-[140px]">
+                    <div class="flex justify-between text-xs font-bold uppercase tracking-wider">
+                        <span class="text-neutral-300">Officer HP</span>
+                        <span id="hud-hp-text" class="text-red-500">100%</span>
+                    </div>
+                    <div class="w-full h-3 bg-neutral-900 rounded-full overflow-hidden border border-neutral-800">
+                        <div id="hud-hp-bar" class="h-full bg-red-600 transition-all duration-150" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- Kills / Target -->
+                <div class="text-center bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-1.5">
+                    <div class="text-[10px] uppercase tracking-widest text-neutral-400">Gangsters</div>
+                    <div id="hud-kills" class="font-display text-lg font-bold text-red-500">0 / 10</div>
+                </div>
+
+                <!-- Score -->
+                <div class="text-center bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-1.5">
+                    <div class="text-[10px] uppercase tracking-widest text-neutral-400">Score</div>
+                    <div id="hud-score" class="font-display text-lg font-bold text-white">0</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Canvas Arena Wrapper -->
+        <div class="relative w-full aspect-[16/9] max-h-[540px] bg-neutral-950 border-2 border-red-900/80 rounded-xl overflow-hidden red-glow">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- Start / Overlay Screen -->
+            <div id="overlay-screen" class="absolute inset-0 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10">
+                <span id="overlay-badge" class="px-3 py-1 text-xs font-bold uppercase tracking-widest bg-red-600/20 text-red-500 border border-red-600/40 rounded-full mb-3">
+                    Street Tactical Shooter
+                </span>
+                <h2 id="overlay-title" class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-white mb-2">
+                    Team Shoot
+                </h2>
+                <p id="overlay-subtitle" class="text-neutral-300 text-sm sm:text-base max-w-md mb-6">
+                    Fight alongside your police squad. Shoot incoming gangsters, duck behind barricades, and watch out for explosive red canisters!
+                </p>
+
+                <!-- Controls Legend -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-left max-w-lg w-full mb-7 text-xs">
+                    <div class="bg-neutral-900/90 border border-neutral-800 rounded-lg p-2.5">
+                        <span class="text-red-500 font-bold block">CTRL / F / CLICK</span>
+                        <span class="text-neutral-400">Fire Weapon</span>
+                    </div>
+                    <div class="bg-neutral-900/90 border border-neutral-800 rounded-lg p-2.5">
+                        <span class="text-red-500 font-bold block">SHIFT</span>
+                        <span class="text-neutral-400">Hide Behind Cover</span>
+                    </div>
+                    <div class="bg-neutral-900/90 border border-neutral-800 rounded-lg p-2.5 col-span-2 sm:col-span-1">
+                        <span class="text-red-500 font-bold block">A / D or ARROWS</span>
+                        <span class="text-neutral-400">Move &amp; Jump (W/Up)</span>
+                    </div>
+                </div>
+
+                <button id="start-btn" class="btn-action bg-red-600 hover:bg-red-500 text-white font-display font-bold text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl shadow-lg shadow-red-600/30 border border-red-400/30 cursor-pointer">
+                    Deploy Squad
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Action & Touch Controls Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-neutral-950 border border-neutral-900 rounded-xl p-3">
+            <!-- Left Movement Controls -->
+            <div class="flex items-center gap-2">
+                <button id="btn-left" class="btn-action bg-neutral-900 hover:bg-neutral-800 active:bg-red-900/40 border border-neutral-700 text-white font-bold px-4 py-3 rounded-lg text-sm">
+                    ◀ LEFT
+                </button>
+                <button id="btn-right" class="btn-action bg-neutral-900 hover:bg-neutral-800 active:bg-red-900/40 border border-neutral-700 text-white font-bold px-4 py-3 rounded-lg text-sm">
+                    RIGHT ▶
+                </button>
+                <button id="btn-jump" class="btn-action bg-neutral-900 hover:bg-neutral-800 active:bg-red-900/40 border border-neutral-700 text-white font-bold px-4 py-3 rounded-lg text-sm">
+                    ▲ JUMP
+                </button>
+            </div>
+
+            <!-- Center Hint -->
+            <div class="hidden md:block text-xs text-neutral-400">
+                Hold <span class="text-white font-semibold">SHIFT</span> to crouch behind red barricades • Shoot <span class="text-red-500 font-semibold">CANISTERS</span> for blasts!
+            </div>
+
+            <!-- Right Core Actions (Hide & Shoot) -->
+            <div class="flex items-center gap-2 ml-auto sm:ml-0">
+                <button id="btn-hide" class="btn-action bg-neutral-900 hover:bg-neutral-800 border border-red-800/70 text-red-400 font-display font-bold px-5 py-3 rounded-lg text-sm uppercase tracking-wider">
+                    SHIFT (HIDE)
+                </button>
+                <button id="btn-shoot" class="btn-action bg-red-600 hover:bg-red-500 text-white font-display font-bold px-6 py-3 rounded-lg text-sm uppercase tracking-wider shadow-md shadow-red-600/20">
+                    CTRL (SHOOT)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. EASY-TO-TWEAK GAME SETTINGS (Modify these numbers anytime!)
+        // =========================================================================
+        const PLAYER_SPEED = 4.6;           // Horizontal movement speed of your officer
+        const JUMP_FORCE = -12.5;           // Upward jump velocity (more negative = higher jump)
+        const GRAVITY = 0.62;               // Downward pull per frame
+        const ENEMY_SPAWN_RATE = 115;       // Base frames between gangster spawns (lower = faster spawns)
+        const BULLET_SPEED = 11.5;          // How fast bullets fly across the street
+        const TARGET_KILLS_TO_WIN = 8;      // Base gangsters defeated in Level 1 (increases each level)
+        const PLAYER_FIRE_COOLDOWN = 14;    // Frames between your shots (lower = faster fire)
+        const ALLY_FIRE_COOLDOWN = 28;      // Frames between your coworkers' shots (lower = more help!)
+
+        // =========================================================================
+        // 2. CANVAS SETUP & RESPONSIVE SIZING
+        // =========================================================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Logical internal resolution for consistent physics across all screen sizes
+        const GAME_WIDTH = 960;
+        const GAME_HEIGHT = 540;
+        const GROUND_Y = 455;
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = GAME_WIDTH;
+            canvas.height = GAME_HEIGHT;
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // =========================================================================
+        // 3. SYNTHESIZED SOUND EFFECTS (No external audio files needed)
+        // =========================================================================
+        const AudioEngine = (() => {
+            let audioCtx = null;
+
+            function init() {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) audioCtx = new AudioContext();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+
+            function playShoot(isPlayer = true) {
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = isPlayer ? 'sawtooth' : 'square';
+                const now = audioCtx.currentTime;
+                osc.frequency.setValueAtTime(isPlayer ? 420 : 280, now);
+                osc.frequency.exponentialRampToValueAtTime(65, now + 0.09);
+
+                gain.gain.setValueAtTime(isPlayer ? 0.14 : 0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.09);
+            }
+
+            function playHit() {
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                const now = audioCtx.currentTime;
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(40, now + 0.12);
+
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            }
+
+            return { init, playShoot, playHit };
+        })();
+
+        // =========================================================================
+        // 4. GAME STATE & ENTITIES
+        // =========================================================================
+        let gameState = 'MENU'; // 'MENU', 'PLAYING', 'LEVEL_CLEAR', 'GAMEOVER'
+        let currentLevel = 1;
+        let score = 0;
+        let levelStartScore = 0; // Saves your score at the start of each level for retries
+        let kills = 0;
+        let spawnTimer = 0;
+        let screenShake = 0;
+        let levelBannerTimer = 0;
+
+        // Calculate escalating difficulty stats for each level
+        function getLevelConfig(lvl) {
+            return {
+                targetKills: TARGET_KILLS_TO_WIN + (lvl - 1) * 4,
+                spawnRate: Math.max(32, Math.round(ENEMY_SPAWN_RATE * Math.pow(0.84, lvl - 1))),
+                enemySpeedMin: 1.5 + (lvl - 1) * 0.35,
+                enemySpeedMax: 2.7 + (lvl - 1) * 0.45,
+                enemyFireCooldown: Math.max(24, Math.round(74 * Math.pow(0.86, lvl - 1))),
+                enemyBulletSpeed: BULLET_SPEED * 0.72 + (lvl - 1) * 0.65,
+                enemyDamage: 14 + (lvl - 1) * 6,
+                enemyHp: lvl, // Level 1: 1 HP, Level 2: 2 HP, Level 3: 3 HP, etc.
+                maxConcurrent: Math.min(12, 4 + lvl * 2)
+            };
+        }
+
+        // Input tracking
+        const keys = {
+            left: false,
+            right: false,
+            up: false,
+            shoot: false,
+            hide: false
+        };
+
+        // Street Cover Barricades (Police can duck behind these using SHIFT)
+        const covers = [
+            { x: 130, y: GROUND_Y - 48, w: 64, h: 48 },
+            { x: 325, y: GROUND_Y - 48, w: 68, h: 48 }
+        ];
+
+        // Player Officer
+        const player = {
+            x: 150,
+            y: GROUND_Y - 76,
+            w: 36,
+            h: 76,
+            standH: 76,
+            crouchH: 42,
+            vx: 0,
+            vy: 0,
+            onGround: true,
+            isHiding: false,
+            health: 100,
+            maxHealth: 100,
+            fireCooldown: 0,
+            facing: 1
+        };
+
+        // Allied Police Coworkers (They help shoot gangsters and duck with you!)
+        const allies = [
+            { name: 'SGT. REX', x: 60, y: GROUND_Y - 74, w: 34, h: 74, standH: 74, crouchH: 42, homeX: 60, cooldown: 20, isHiding: false, facing: 1 },
+            { name: 'OFC. NOVA', x: 250, y: GROUND_Y - 74, w: 34, h: 74, standH: 74, crouchH: 42, homeX: 250, cooldown: 40, isHiding: false, facing: 1 }
+        ];
+
+        let enemies = [];
+        let bullets = [];
+        let particles = [];
+        let streetHazards = []; // Floating explosive canisters drifting in from nowhere
+        let hazardSpawnTimer = 0;
+
+        // Background City Buildings (Generated cleanly with shapes)
+        const buildings = [
+            { x: 0, w: 130, h: 260, windows: [20, 60, 100] },
+            { x: 140, w: 160, h: 320, windows: [30, 80, 130, 180] },
+            { x: 315, w: 140, h: 230, windows: [25, 75, 120] },
+            { x: 470, w: 180, h: 350, windows: [40, 95, 150, 210] },
+            { x: 665, w: 145, h: 270, windows: [30, 85, 140] },
+            { x: 820, w: 150, h: 310, windows: [35, 90, 155] }
+        ];
+
+        // =========================================================================
+        // 5. INPUT LISTENERS (Keyboard + Mouse/Touch Buttons)
+        // =========================================================================
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Control' || e.code === 'ControlLeft' || e.code === 'ControlRight' || e.key === 'f' || e.key === 'F') {
+                if (gameState === 'PLAYING') e.preventDefault();
+                keys.shoot = true;
+            }
+            if (e.key === 'Shift' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+                keys.hide = true;
+            }
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                keys.left = true;
+            }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                keys.right = true;
+            }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') {
+                if (gameState === 'PLAYING') e.preventDefault();
+                keys.up = true;
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'Control' || e.code === 'ControlLeft' || e.code === 'ControlRight' || e.key === 'f' || e.key === 'F') {
+                keys.shoot = false;
+            }
+            if (e.key === 'Shift' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+                keys.hide = false;
+            }
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                keys.left = false;
+            }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                keys.right = false;
+            }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') {
+                keys.up = false;
+            }
+        });
+
+        // Helper for holding on-screen touch/mouse buttons
+        function bindHoldButton(btnId, keyName) {
+            const btn = document.getElementById(btnId);
+            const press = (e) => { e.preventDefault(); AudioEngine.init(); keys[keyName] = true; };
+            const release = (e) => { e.preventDefault(); keys[keyName] = false; };
+            btn.addEventListener('mousedown', press);
+            btn.addEventListener('mouseup', release);
+            btn.addEventListener('mouseleave', release);
+            btn.addEventListener('touchstart', press, { passive: false });
+            btn.addEventListener('touchend', release);
+            btn.addEventListener('touchcancel', release);
+        }
+
+        bindHoldButton('btn-left', 'left');
+        bindHoldButton('btn-right', 'right');
+        bindHoldButton('btn-jump', 'up');
+        bindHoldButton('btn-hide', 'hide');
+        bindHoldButton('btn-shoot', 'shoot');
+
+        // Also allow clicking/tapping directly on the game canvas to shoot
+        canvas.addEventListener('mousedown', (e) => {
+            if (gameState === 'PLAYING') {
+                AudioEngine.init();
+                keys.shoot = true;
+            }
+        });
+        window.addEventListener('mouseup', () => {
+            keys.shoot = false;
+        });
+
+        // =========================================================================
+        // 6. GAME FLOW & HELPER FUNCTIONS
+        // =========================================================================
+        const overlayScreen = document.getElementById('overlay-screen');
+        const overlayBadge = document.getElementById('overlay-badge');
+        const overlayTitle = document.getElementById('overlay-title');
+        const overlaySubtitle = document.getElementById('overlay-subtitle');
+        const startBtn = document.getElementById('start-btn');
+
+        function startLevel(levelNum, isFreshRun = false) {
+            AudioEngine.init();
+            currentLevel = levelNum;
+            if (isFreshRun) {
+                score = 0;
+                player.health = player.maxHealth;
+            }
+            levelStartScore = score; // Checkpoint score for this level
+            kills = 0;
+            spawnTimer = 0;
+            screenShake = 0;
+            levelBannerTimer = 140;
+
+            player.x = 150;
+            player.y = GROUND_Y - player.standH;
+            player.h = player.standH;
+            player.vx = 0;
+            player.vy = 0;
+            player.isHiding = false;
+            player.fireCooldown = 0;
+            player.facing = 1;
+
+            // Reset police coworkers into squad positions
+            if (allies.length < 2) {
+                allies.length = 0;
+                allies.push(
+                    { name: 'SGT. REX', x: 60, y: GROUND_Y - 74, w: 34, h: 74, standH: 74, crouchH: 42, homeX: 60, cooldown: 20, isHiding: false, facing: 1 },
+                    { name: 'OFC. NOVA', x: 250, y: GROUND_Y - 74, w: 34, h: 74, standH: 74, crouchH: 42, homeX: 250, cooldown: 40, isHiding: false, facing: 1 }
+                );
+            } else {
+                allies.forEach((a, idx) => {
+                    a.x = idx === 0 ? 60 : 250;
+                    a.h = a.standH;
+                    a.y = GROUND_Y - a.h;
+                    a.isHiding = false;
+                    a.cooldown = 20 + idx * 20;
+                    a.facing = 1;
+                });
+            }
+
+            enemies = [];
+            bullets = [];
+            particles = [];
+            streetHazards = [];
+            hazardSpawnTimer = 90;
+
+            // Spawn initial gangsters immediately
+            spawnEnemy();
+            spawnEnemy();
+            if (currentLevel >= 2) spawnEnemy();
+
+            updateHUD();
+            overlayScreen.classList.add('hidden');
+            gameState = 'PLAYING';
+        }
+
+        function resetGame() {
+            startLevel(1, true);
+        }
+
+        function retryCurrentLevel() {
+            score = levelStartScore;
+            player.health = player.maxHealth;
+            startLevel(currentLevel, false);
+        }
+
+        function advanceToNextLevel() {
+            // Heal player slightly between levels (+20 HP)
+            player.health = Math.min(player.maxHealth, player.health + 20);
+            startLevel(currentLevel + 1, false);
+        }
+
+        startBtn.addEventListener('click', () => {
+            if (gameState === 'LEVEL_CLEAR') {
+                advanceToNextLevel();
+            } else if (gameState === 'GAMEOVER') {
+                retryCurrentLevel();
+            } else {
+                resetGame();
+            }
+        });
+
+        function spawnEnemy() {
+            const cfg = getLevelConfig(currentLevel);
+            const speed = cfg.enemySpeedMin + Math.random() * (cfg.enemySpeedMax - cfg.enemySpeedMin);
+            const stopDistance = 420 + Math.random() * 290;
+            enemies.push({
+                x: GAME_WIDTH + 20,
+                y: GROUND_Y - 76,
+                w: 36,
+                h: 76,
+                speed: speed,
+                stopX: stopDistance,
+                fireCooldown: 20 + Math.floor(Math.random() * cfg.enemyFireCooldown),
+                hp: cfg.enemyHp,
+                maxHp: cfg.enemyHp
+            });
+        }
+
+        function createParticles(x, y, color, count = 10) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 9,
+                    vy: (Math.random() - 0.5) * 9 - 2,
+                    size: 2 + Math.random() * 4,
+                    color: color,
+                    life: 18 + Math.random() * 14
+                });
+            }
+        }
+
+        function shootBullet(x, y, dir, fromPlayerTeam, customSpeed = BULLET_SPEED, damage = 14) {
+            bullets.push({
+                x: x,
+                y: y,
+                w: 14,
+                h: 4,
+                vx: dir * customSpeed,
+                fromPlayerTeam: fromPlayerTeam,
+                damage: damage
+            });
+            AudioEngine.playShoot(fromPlayerTeam);
+            createParticles(x, y, fromPlayerTeam ? '#ffffff' : '#ef4444', 4);
+        }
+
+        // Detonate a street canister when shot!
+        function detonateHazard(haz, triggeredByPlayerTeam) {
+            if (!haz.active) return;
+            haz.active = false;
+            const cx = haz.x + haz.w / 2;
+            const cy = haz.y + haz.h / 2;
+            const blastRadius = 155;
+
+            screenShake = 18;
+            AudioEngine.playHit();
+            createParticles(cx, cy, '#ef4444', 32);
+            createParticles(cx, cy, '#ffffff', 16);
+
+            const cfg = getLevelConfig(currentLevel);
+
+            if (triggeredByPlayerTeam) {
+                // Your squad shot it: eliminates gangsters within blast radius!
+                for (let j = enemies.length - 1; j >= 0; j--) {
+                    const en = enemies[j];
+                    const dist = Math.hypot((en.x + en.w / 2) - cx, (en.y + en.h / 2) - cy);
+                    if (dist <= blastRadius) {
+                        createParticles(en.x + en.w / 2, en.y + en.h / 2, '#ef4444', 18);
+                        enemies.splice(j, 1);
+                        kills++;
+                        score += 150 * currentLevel;
+                    }
+                }
+                updateHUD();
+                if (kills >= cfg.targetKills) {
+                    triggerLevelClear();
+                }
+            } else {
+                // Gangster shot it: damages or eliminates your squad if within blast radius!
+                const playerDist = Math.hypot((player.x + player.w / 2) - cx, (player.y + player.h / 2) - cy);
+                if (playerDist <= blastRadius) {
+                    player.health = 0;
+                    updateHUD();
+                    triggerGameOver();
+                }
+                // Knock out any coworkers caught right next to the blast
+                for (let a = allies.length - 1; a >= 0; a--) {
+                    const ally = allies[a];
+                    const allyDist = Math.hypot((ally.x + ally.w / 2) - cx, (ally.y + ally.h / 2) - cy);
+                    if (allyDist <= blastRadius) {
+                        createParticles(ally.x + ally.w / 2, ally.y + ally.h / 2, '#ef4444', 14);
+                        allies.splice(a, 1);
+                    }
+                }
+            }
+        }
+
+        function updateHUD() {
+            const cfg = getLevelConfig(currentLevel);
+            const hpPct = Math.max(0, Math.round((player.health / player.maxHealth) * 100));
+            document.getElementById('hud-level-badge').textContent = `LVL ${currentLevel}`;
+            document.getElementById('hud-hp-text').textContent = `${hpPct}%`;
+            document.getElementById('hud-hp-bar').style.width = `${hpPct}%`;
+            document.getElementById('hud-kills').textContent = `${kills} / ${cfg.targetKills}`;
+            document.getElementById('hud-score').textContent = score;
+        }
+
+        function triggerLevelClear() {
+            gameState = 'LEVEL_CLEAR';
+            const nextCfg = getLevelConfig(currentLevel + 1);
+            overlayBadge.textContent = `Level ${currentLevel} Complete`;
+            overlayBadge.className = 'px-3 py-1 text-xs font-bold uppercase tracking-widest bg-white/10 text-white border border-white/30 rounded-full mb-3';
+            overlayTitle.textContent = `Level ${currentLevel} Cleared!`;
+            overlayTitle.className = 'font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-white mb-2';
+            overlaySubtitle.textContent = `Score: ${score} • +20 HP Restored! Next up: Level ${currentLevel + 1} (${nextCfg.targetKills} gangsters, ${nextCfg.enemyHp} HP each, ${nextCfg.enemyDamage} DMG per shot).`;
+            startBtn.textContent = `Start Level ${currentLevel + 1}`;
+            overlayScreen.classList.remove('hidden');
+        }
+
+        function triggerGameOver() {
+            gameState = 'GAMEOVER';
+            overlayBadge.textContent = `Level ${currentLevel} • Officer Down`;
+            overlayBadge.className = 'px-3 py-1 text-xs font-bold uppercase tracking-widest bg-red-600/20 text-red-500 border border-red-600/40 rounded-full mb-3';
+            overlayTitle.textContent = 'You Died';
+            overlayTitle.className = 'font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-red-500 mb-2';
+            overlaySubtitle.textContent = `The street gang overwhelmed your squad on Level ${currentLevel}. Ready to retry Level ${currentLevel} with full health?`;
+            startBtn.textContent = `Retry Level ${currentLevel}`;
+            overlayScreen.classList.remove('hidden');
+        }
+
+        // Check if player is safely behind a street barricade while hiding
+        function isPlayerBehindCover() {
+            if (!player.isHiding) return false;
+            return covers.some(c =>
+                player.x + player.w > c.x - 10 &&
+                player.x < c.x + c.w + 10
+            );
+        }
+
+        // =========================================================================
+        // 7. MAIN UPDATE LOOP
+        // =========================================================================
+        function update() {
+            if (gameState !== 'PLAYING') return;
+
+            if (screenShake > 0) screenShake--;
+            if (levelBannerTimer > 0) levelBannerTimer--;
+
+            // 1. Handle Hiding / Crouching (SHIFT)
+            if (keys.hide && player.onGround) {
+                if (!player.isHiding) {
+                    player.isHiding = true;
+                    player.h = player.crouchH;
+                    player.y = GROUND_Y - player.h;
+                }
+            } else {
+                if (player.isHiding) {
+                    player.isHiding = false;
+                    player.h = player.standH;
+                    player.y = GROUND_Y - player.h;
+                }
+            }
+
+            // 2. Horizontal Movement (Slower while crouching)
+            const currentSpeed = player.isHiding ? PLAYER_SPEED * 0.45 : PLAYER_SPEED;
+            if (keys.left) {
+                player.vx = -currentSpeed;
+                player.facing = -1;
+            } else if (keys.right) {
+                player.vx = currentSpeed;
+                player.facing = 1;
+            } else {
+                player.vx = 0;
+            }
+
+            player.x += player.vx;
+            player.x = Math.max(20, Math.min(GAME_WIDTH * 0.55, player.x));
+
+            // 3. Jumping & Gravity
+            if (keys.up && player.onGround && !player.isHiding) {
+                player.vy = JUMP_FORCE;
+                player.onGround = false;
+            }
+
+            player.vy += GRAVITY;
+            player.y += player.vy;
+
+            if (player.y + player.h >= GROUND_Y) {
+                player.y = GROUND_Y - player.h;
+                player.vy = 0;
+                player.onGround = true;
+            }
+
+            // 4. Shooting (CTRL / F / Click) - Can only shoot when NOT hiding
+            if (player.fireCooldown > 0) player.fireCooldown--;
+            if (keys.shoot && !player.isHiding && player.fireCooldown <= 0) {
+                const gunX = player.facing === 1 ? player.x + player.w + 10 : player.x - 10;
+                const gunY = player.y + 22;
+                shootBullet(gunX, gunY, player.facing, true);
+                player.fireCooldown = PLAYER_FIRE_COOLDOWN;
+            }
+
+            // 5. Allied Police Coworkers AI (Tactical movement, cover sync, & active crossfire!)
+            allies.forEach((ally, idx) => {
+            // 6. Spawn Gangsters & Floating Canisters (Scaled by current level)
+            const cfg = getLevelConfig(currentLevel);
+            spawnTimer++;
+            if (spawnTimer >= cfg.spawnRate && enemies.length < cfg.maxConcurrent) {
+                spawnEnemy();
+                spawnTimer = 0;
+            }
+
+            // Spawn floating canisters drifting in from random directions
+            hazardSpawnTimer++;
+            if (hazardSpawnTimer >= 220 && streetHazards.length < 3) {
+                const fromLeft = Math.random() < 0.45;
+                const startX = fromLeft ? -30 : GAME_WIDTH + 30;
+                const baseY = 230 + Math.random() * 140; // Floating at mid-street / jump height
+                const vx = (fromLeft ? 1 : -1) * (1.2 + Math.random() * 1.3);
+                streetHazards.push({
+                    x: startX,
+                    y: baseY,
+                    baseY: baseY,
+                    w: 24,
+                    h: 34,
+                    vx: vx,
+                    bobPhase: Math.random() * Math.PI * 2,
+                    active: true,
+                    pulse: 0
+                });
+                hazardSpawnTimer = 0;
+            }
+
+            // Move & bob floating canisters
+            for (let i = streetHazards.length - 1; i >= 0; i--) {
+                const haz = streetHazards[i];
+                if (!haz.active) {
+                    streetHazards.splice(i, 1);
+                    continue;
+                }
+                haz.x += haz.vx;
+                haz.bobPhase += 0.05;
+                haz.y = haz.baseY + Math.sin(haz.bobPhase) * 18;
+
+                if (haz.x < -60 || haz.x > GAME_WIDTH + 60) {
+                    streetHazards.splice(i, 1);
+                }
+            }
+
+            // 7. Update Gangsters
+            enemies.forEach((enemy) => {
+                if (enemy.x > enemy.stopX) {
+                    enemy.x -= enemy.speed;
+                }
+
+                enemy.fireCooldown--;
+                if (enemy.fireCooldown <= 0) {
+                    shootBullet(enemy.x - 10, enemy.y + 26, -1, false, cfg.enemyBulletSpeed, cfg.enemyDamage);
+                    enemy.fireCooldown = cfg.enemyFireCooldown + Math.floor(Math.random() * 25);
+                }
+            });
+
+            // 8. Update Bullets & Check Collisions
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const b = bullets[i];
+                b.x += b.vx;
+
+                // Remove offscreen bullets
+                if (b.x < -30 || b.x > GAME_WIDTH + 30) {
+                    bullets.splice(i, 1);
+                    continue;
+                }
+
+                // Check collision with Street Barricades (Blocks bullets!)
+                let hitCover = false;
+                for (const cov of covers) {
+                    if (b.x < cov.x + cov.w && b.x + b.w > cov.x &&
+                        b.y < cov.y + cov.h && b.y + b.h > cov.y) {
+                        createParticles(b.x, b.y, '#ef4444', 5);
+                        hitCover = true;
+                        break;
+                    }
+                }
+                if (hitCover) {
+                    bullets.splice(i, 1);
+                    continue;
+                }
+
+                // Check collision with Explosive Street Canisters
+                let hitHazard = false;
+                for (const haz of streetHazards) {
+                    if (haz.active &&
+                        b.x < haz.x + haz.w && b.x + b.w > haz.x &&
+                        b.y < haz.y + haz.h && b.y + b.h > haz.y) {
+                        bullets.splice(i, 1);
+                        detonateHazard(haz, b.fromPlayerTeam);
+                        hitHazard = true;
+                        break;
+                    }
+                }
+                if (hitHazard) continue;
+
+                if (b.fromPlayerTeam) {
+                    // Check hit on Gangsters
+                    let hitEnemy = false;
+                    for (let j = enemies.length - 1; j >= 0; j--) {
+                        const en = enemies[j];
+                        if (b.x < en.x + en.w && b.x + b.w > en.x &&
+                            b.y < en.y + en.h && b.y + b.h > en.y) {
+                            en.hp--;
+                            AudioEngine.playHit();
+                            createParticles(b.x, b.y, '#ef4444', 14);
+                            hitEnemy = true;
+
+                            if (en.hp <= 0) {
+                                enemies.splice(j, 1);
+                                kills++;
+                                score += 100 * currentLevel;
+                                updateHUD();
+
+                                // Check Level Clear Condition
+                                if (kills >= cfg.targetKills) {
+                                    triggerLevelClear();
+                                }
+                            }
+                            break;
+                        }
+                    }
+                    if (hitEnemy) {
+                        bullets.splice(i, 1);
+                        continue;
+                    }
+                } else {
+                    // Gangster bullet checking hit on Player
+                    if (b.x < player.x + player.w && b.x + b.w > player.x &&
+                        b.y < player.y + player.h && b.y + b.h > player.y) {
+                        bullets.splice(i, 1);
+
+                        // Extra protection if hiding right behind a barricade
+                        if (isPlayerBehindCover()) {
+                            createParticles(b.x, b.y, '#ffffff', 5);
+                            continue;
+                        }
+
+                        player.health -= b.damage;
+                        screenShake = 8;
+                        AudioEngine.playHit();
+                        createParticles(player.x + player.w / 2, player.y + 20, '#ef4444', 12);
+                        updateHUD();
+
+                        if (player.health <= 0) {
+                            triggerGameOver();
+                        }
+                        continue;
+                    }
+                }
+            }
+
+            // 9. Update Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.25;
+                p.life--;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        // =========================================================================
+        // 8. CANVAS RENDERING (Pure Black, Red & Crisp Contrast Shapes)
+        // =========================================================================
+        function drawStreetBackground() {
+            // Night Sky Gradient
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+            skyGrad.addColorStop(0, '#030303');
+            skyGrad.addColorStop(1, '#160606');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, GAME_WIDTH, GROUND_Y);
+
+            // Red Moon / City Glow
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.14)';
+            ctx.beginPath();
+            ctx.arc(760, 110, 75, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(760, 110, 34, 0, Math.PI * 2);
+            ctx.fill();
+
+            // City Skyline Silhouettes
+            buildings.forEach((b) => {
+                const topY = GROUND_Y - b.h;
+                ctx.fillStyle = '#0d0d0d';
+                ctx.fillRect(b.x, topY, b.w, b.h);
+                ctx.strokeStyle = '#1f1f1f';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(b.x, topY, b.w, b.h);
+
+                // Glowing Red Windows
+                b.windows.forEach((wy) => {
+                    for (let wx = b.x + 18; wx < b.x + b.w - 24; wx += 32) {
+                        ctx.fillStyle = (wx + wy) % 3 === 0 ? '#7f1d1d' : '#1a1a1a';
+                        ctx.fillRect(wx, topY + wy, 14, 20);
+                    }
+                });
+            });
+
+            // Streetlamps
+            [180, 520, 840].forEach((lx) => {
+                ctx.fillStyle = '#262626';
+                ctx.fillRect(lx, GROUND_Y - 165, 6, 165);
+                ctx.fillRect(lx - 12, GROUND_Y - 165, 30, 5);
+
+                // Red Light Cone
+                const coneGrad = ctx.createLinearGradient(0, GROUND_Y - 160, 0, GROUND_Y);
+                coneGrad.addColorStop(0, 'rgba(239, 68, 68, 0.22)');
+                coneGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+                ctx.fillStyle = coneGrad;
+                ctx.beginPath();
+                ctx.moveTo(lx - 10, GROUND_Y - 160);
+                ctx.lineTo(lx + 16, GROUND_Y - 160);
+                ctx.lineTo(lx + 75, GROUND_Y);
+                ctx.lineTo(lx - 70, GROUND_Y);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            // Asphalt Street Surface
+            ctx.fillStyle = '#111111';
+            ctx.fillRect(0, GROUND_Y, GAME_WIDTH, GAME_HEIGHT - GROUND_Y);
+
+            // Red Curb Line
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(0, GROUND_Y, GAME_WIDTH, 5);
+
+            // Dashed Street Lane Markings
+            ctx.fillStyle = '#404040';
+            for (let sx = 20; sx < GAME_WIDTH; sx += 90) {
+                ctx.fillRect(sx, GROUND_Y + 38, 48, 6);
+            }
+        }
+
+        function drawCoverBarricades() {
+            covers.forEach((cov) => {
+                // Main Black Steel Body
+                ctx.fillStyle = '#171717';
+                ctx.fillRect(cov.x, cov.y, cov.w, cov.h);
+
+                // Red Caution Top & Bottom Stripes
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(cov.x, cov.y, cov.w, 8);
+                ctx.fillRect(cov.x, cov.y + cov.h - 6, cov.w, 6);
+
+                // Border
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(cov.x, cov.y, cov.w, cov.h);
+
+                // Label
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 11px Chakra Petch, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('COVER', cov.x + cov.w / 2, cov.y + 36);
+            });
+        }
+
+        function drawStreetHazards() {
+            streetHazards.forEach(haz => {
+                if (!haz.active) return;
+                haz.pulse += 0.08;
+                const glow = 0.5 + 0.5 * Math.sin(haz.pulse);
+
+                // Canister Body (Black & Red)
+                ctx.fillStyle = '#171717';
+                ctx.fillRect(haz.x, haz.y + 4, haz.w, haz.h - 4);
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(haz.x, haz.y + 4, haz.w, haz.h - 4);
+
+                // Red Hazard Band & Top Pin
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(haz.x + 2, haz.y + 13, haz.w - 4, 10);
+                ctx.fillStyle = '#9ca3af';
+                ctx.fillRect(haz.x + 7, haz.y, 10, 4);
+
+                // Blinking Warning Light
+                ctx.fillStyle = `rgba(239, 68, 68, ${0.4 + glow * 0.6})`;
+                ctx.beginPath();
+                ctx.arc(haz.x + haz.w / 2, haz.y + 18, 4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawPoliceCharacter(char, isPlayer) {
+            const isCrouching = char.isHiding;
+
+            // Body (Tactical Black Vest)
+            ctx.fillStyle = isPlayer ? '#171717' : '#1f1f1f';
+            ctx.fillRect(char.x, char.y + 18, char.w, char.h - 18);
+
+            // White Police Trim / Badge Stripe
+            ctx.fillStyle = isPlayer ? '#ffffff' : '#9ca3af';
+            ctx.fillRect(char.x + 4, char.y + 24, char.w - 8, 5);
+
+            // Outline
+            ctx.strokeStyle = isPlayer ? '#ffffff' : '#737373';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(char.x, char.y + 18, char.w, char.h - 18);
+
+            // Head & Police Cap
+            ctx.fillStyle = '#e5e5e5';
+            ctx.beginPath();
+            ctx.arc(char.x + char.w / 2, char.y + 11, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cap & Visor
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(char.x + 6, char.y, char.w - 12, 7);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(char.x + 8, char.y + 5, char.w - 16, 3);
+
+            // Gun (Shown when standing)
+            if (!isCrouching) {
+                ctx.fillStyle = '#d4d4d4';
+                const dir = char.facing || 1;
+                const gunX = dir === 1 ? char.x + char.w - 2 : char.x - 16;
+                ctx.fillRect(gunX, char.y + 22, 18, 6);
+            }
+
+            // Tag above player or ally
+            ctx.fillStyle = isPlayer ? '#ffffff' : '#a3a3a3';
+            ctx.font = 'bold 11px Chakra Petch, sans-serif';
+            ctx.textAlign = 'center';
+            const label = isPlayer ? (isCrouching ? 'HIDING' : 'YOU') : (isCrouching ? 'COVER' : char.name);
+            ctx.fillText(label, char.x + char.w / 2, char.y - 8);
+        }
+
+        function drawGangster(enemy) {
+            // Gangster Black Coat with Red Trim
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(enemy.x, enemy.y + 18, enemy.w, enemy.h - 18);
+
+            // Red Gang Bandana / Stripe
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(enemy.x + 3, enemy.y + 24, enemy.w - 6, 7);
+
+            // Red Outline
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(enemy.x, enemy.y + 18, enemy.w, enemy.h - 18);
+
+            // Head
+            ctx.fillStyle = '#d4d4d4';
+            ctx.beginPath();
+            ctx.arc(enemy.x + enemy.w / 2, enemy.y + 11, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Red Gang Mask / Bandana
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(enemy.x + 8, enemy.y + 11, enemy.w - 16, 7);
+
+            // Gangster Gun pointing left
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(enemy.x - 16, enemy.y + 24, 18, 6);
+
+            // Mini Health Bar above armored gangsters (Level 2+)
+            if (enemy.maxHp > 1) {
+                const barW = 34;
+                const barH = 5;
+                const bx = enemy.x + (enemy.w - barW) / 2;
+                const by = enemy.y - 12;
+                ctx.fillStyle = '#171717';
+                ctx.fillRect(bx, by, barW, barH);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(bx, by, barW * (enemy.hp / enemy.maxHp), barH);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(bx, by, barW, barH);
+            }
+        }
+
+        function draw() {
+            ctx.save();
+
+            // Apply subtle camera shake when hit
+            if (screenShake > 0) {
+                const dx = (Math.random() - 0.5) * screenShake;
+                const dy = (Math.random() - 0.5) * screenShake;
+                ctx.translate(dx, dy);
+            }
+
+            drawStreetBackground();
+            drawCoverBarricades();
+            drawStreetHazards();
+
+            // Draw Allied Police Coworkers & Player
+            allies.forEach((ally) => drawPoliceCharacter(ally, false));
+            drawPoliceCharacter(player, true);
+
+            // Draw Gangsters
+            enemies.forEach((enemy) => drawGangster(enemy));
+
+            // Draw Bullets
+            bullets.forEach((b) => {
+                ctx.fillStyle = b.fromPlayerTeam ? '#ffffff' : '#ef4444';
+                ctx.shadowColor = b.fromPlayerTeam ? '#ffffff' : '#dc2626';
+                ctx.shadowBlur = 8;
+                ctx.fillRect(b.x, b.y, b.w, b.h);
+                ctx.shadowBlur = 0;
+            });
+
+            // Draw Particles
+            particles.forEach((p) => {
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+            });
+
+            // Draw Level Start Banner on Canvas
+            if (levelBannerTimer > 0 && gameState === 'PLAYING') {
+                const alpha = Math.min(1, levelBannerTimer / 30);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = 'rgba(10, 10, 10, 0.85)';
+                ctx.fillRect(GAME_WIDTH / 2 - 160, 55, 320, 54);
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(GAME_WIDTH / 2 - 160, 55, 320, 54);
+
+                ctx.fillStyle = '#ef4444';
+                ctx.font = 'bold 24px Chakra Petch, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`LEVEL ${currentLevel}`, GAME_WIDTH / 2, 83);
+
+                const cfg = getLevelConfig(currentLevel);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText(`Eliminate ${cfg.targetKills} Gangsters (${cfg.enemyHp} HP • ${cfg.enemyDamage} DMG)`, GAME_WIDTH / 2, 101);
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 9. MAIN ANIMATION LOOP
+        // =========================================================================
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = function () {
+            updateHUD();
+            gameLoop();
+        };
+    </script>
+</body>
+</html>

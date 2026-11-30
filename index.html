@@ -3,520 +3,1500 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bernalie's CS Portfolio</title>
-    <!-- Tailwind CSS for clean, responsive styling -->
+    <title>Team Shoot: Street Showdown</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Plus Jakarta Sans & Fira Code for a clean, modern CS aesthetic -->
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Phosphor Icons for crisp, clean UI icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        .font-display {
+            font-family: 'Chakra Petch', sans-serif;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background-color: #0a0a0a;
+            border-radius: 0.75rem;
+        }
+        .red-glow {
+            box-shadow: 0 0 25px rgba(220, 38, 38, 0.35);
+        }
+        .btn-action {
+            transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .btn-action:active {
+            transform: scale(0.95);
+        }
+        /* Fullscreen & Expanded Theater Mode Support */
+        #game-shell:fullscreen,
+        #game-shell.expanded-mode {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            z-index: 50;
+            background-color: #050505;
+            padding: 0.75rem 1.25rem;
+            justify-content: space-between;
+        }
+        #game-shell:fullscreen #arena-wrapper,
+        #game-shell.expanded-mode #arena-wrapper {
+            max-height: none;
+            flex: 1 1 auto;
+            aspect-ratio: auto;
+            height: 100%;
+        }
+        #game-shell:fullscreen #portfolio-cards-section,
+        #game-shell.expanded-mode #portfolio-cards-section {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 bg-black text-white">
+
+    <!-- Main Game Container -->
+    <div id="game-shell" class="w-full max-w-4xl flex flex-col gap-3">
+        
+        <!-- Top Header & Live HUD -->
+        <header class="flex flex-wrap items-center justify-between gap-3 bg-neutral-950 border border-red-900/60 rounded-xl p-3 sm:px-5 red-glow">
+            <div class="flex items-center gap-3">
+                <div class="w-3 h-8 bg-red-600 rounded-sm"></div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display text-xl sm:text-2xl font-bold tracking-wider uppercase text-white">
+                            Team Shoot <span class="text-red-500">// Street</span>
+                        </h1>
+                        <span id="hud-level-badge" class="bg-red-600 text-white font-display text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded uppercase tracking-wider">
+                            LVL 1
+                        </span>
+                    </div>
+                    <p class="text-xs text-neutral-400">Police Squad vs. Street Gang</p>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="flex items-center gap-4 sm:gap-6">
+                <!-- Health Bar -->
+                <div class="flex flex-col gap-1 min-w-[110px] sm:min-w-[140px]">
+                    <div class="flex justify-between text-xs font-bold uppercase tracking-wider">
+                        <span class="text-neutral-300">Officer HP</span>
+                        <span id="hud-hp-text" class="text-red-500">100%</span>
+                    </div>
+                    <div class="w-full h-3 bg-neutral-900 rounded-full overflow-hidden border border-neutral-800">
+                        <div id="hud-hp-bar" class="h-full bg-red-600 transition-all duration-150" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- Kills / Target -->
+                <div class="text-center bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-1.5">
+                    <div class="text-[10px] uppercase tracking-widest text-neutral-400">Gangsters</div>
+                    <div id="hud-kills" class="font-display text-lg font-bold text-red-500">0 / 8</div>
+                </div>
+
+                <!-- Score -->
+                <div class="text-center bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-1.5">
+                    <div class="text-[10px] uppercase tracking-widest text-neutral-400">Score</div>
+                    <div id="hud-score" class="font-display text-lg font-bold text-white">0</div>
+                </div>
+
+                <!-- Full Screen Toggle Button -->
+                <button id="btn-fullscreen" title="Toggle Full Screen" class="btn-action bg-neutral-900 hover:bg-red-950/60 border border-red-800/70 text-white hover:text-red-400 font-display text-xs font-bold uppercase tracking-wider px-3 py-2.5 rounded-lg flex items-center gap-1.5 cursor-pointer">
+                    <svg id="fs-icon" class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+                    </svg>
+                    <span id="fs-label" class="hidden sm:inline">Full Screen</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Canvas Arena Wrapper -->
+        <div id="arena-wrapper" class="relative w-full aspect-[16/9] max-h-[540px] bg-neutral-950 border-2 border-red-900/80 rounded-xl overflow-hidden red-glow">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- Start / Overlay Screen -->
+            <div id="overlay-screen" class="absolute inset-0 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10">
+                <span id="overlay-badge" class="px-3 py-1 text-xs font-bold uppercase tracking-widest bg-red-600/20 text-red-500 border border-red-600/40 rounded-full mb-3">
+                    Street Tactical Shooter
+                </span>
+                <h2 id="overlay-title" class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-white mb-2">
+                    Team Shoot
+                </h2>
+                <p id="overlay-subtitle" class="text-neutral-300 text-sm sm:text-base max-w-md mb-6">
+                    Fight alongside your police squad. Shoot incoming gangsters, duck behind barricades, and shoot floating red canisters mid-air!
+                </p>
+
+                <!-- Controls Legend -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-left max-w-lg w-full mb-7 text-xs">
+                    <div class="bg-neutral-900/90 border border-neutral-800 rounded-lg p-2.5">
+                        <span class="text-red-500 font-bold block">CTRL / F / CLICK</span>
+                        <span class="text-neutral-400">Fire Weapon</span>
+                    </div>
+                    <div class="bg-neutral-900/90 border border-neutral-800 rounded-lg p-2.5">
+                        <span class="text-red-500 font-bold block">SHIFT</span>
+                        <span class="text-neutral-400">Hide Behind Cover</span>
+                    </div>
+                    <div class="bg-neutral-900/90 border border-neutral-800 rounded-lg p-2.5 col-span-2 sm:col-span-1">
+                        <span class="text-red-500 font-bold block">A / D or ARROWS</span>
+                        <span class="text-neutral-400">Move &amp; Jump (W/Up)</span>
+                    </div>
+                </div>
+
+                <button id="start-btn" class="btn-action bg-red-600 hover:bg-red-500 text-white font-display font-bold text-lg uppercase tracking-wider px-8 py-3.5 rounded-xl shadow-lg shadow-red-600/30 border border-red-400/30 cursor-pointer">
+                    Deploy Squad
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Action & Touch Controls Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-neutral-950 border border-neutral-900 rounded-xl p-3">
+            <!-- Left Movement Controls -->
+            <div class="flex items-center gap-2">
+                <button id="btn-left" class="btn-action bg-neutral-900 hover:bg-neutral-800 active:bg-red-900/40 border border-neutral-700 text-white font-bold px-4 py-3 rounded-lg text-sm">
+                    ◀ LEFT
+                </button>
+                <button id="btn-right" class="btn-action bg-neutral-900 hover:bg-neutral-800 active:bg-red-900/40 border border-neutral-700 text-white font-bold px-4 py-3 rounded-lg text-sm">
+                    RIGHT ▶
+                </button>
+                <button id="btn-jump" class="btn-action bg-neutral-900 hover:bg-neutral-800 active:bg-red-900/40 border border-neutral-700 text-white font-bold px-4 py-3 rounded-lg text-sm">
+                    ▲ JUMP
+                </button>
+            </div>
+
+            <!-- Center Hint -->
+            <div class="hidden md:block text-xs text-neutral-400">
+                Hold <span class="text-white font-semibold">SHIFT</span> to crouch behind red barricades • Shoot floating <span class="text-red-500 font-semibold">CANISTERS</span>!
+            </div>
+
+            <!-- Right Core Actions (Hide & Shoot) -->
+            <div class="flex items-center gap-2 ml-auto sm:ml-0">
+                <button id="btn-hide" class="btn-action bg-neutral-900 hover:bg-neutral-800 border border-red-800/70 text-red-400 font-display font-bold px-5 py-3 rounded-lg text-sm uppercase tracking-wider">
+                    SHIFT (HIDE)
+                </button>
+                <button id="btn-shoot" class="btn-action bg-red-600 hover:bg-red-500 text-white font-display font-bold px-6 py-3 rounded-lg text-sm uppercase tracking-wider shadow-md shadow-red-600/20">
+                    CTRL (SHOOT)
+                </button>
+            </div>
+        </div>
+
+        <!-- 3 Portfolio Project Cards Section -->
+        <section id="portfolio-cards-section" class="mt-3 bg-white border-2 border-purple-200 rounded-2xl p-4 sm:p-6 shadow-lg">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-2.5 h-6 bg-emerald-500 rounded-sm"></div>
+                    <h2 class="font-display text-lg sm:text-xl font-bold uppercase tracking-wider text-purple-950">
+                        Featured <span class="text-emerald-600">Portfolio</span> Cards
+                    </h2>
+                </div>
+                <span class="text-xs font-semibold uppercase tracking-widest text-purple-600 hidden sm:inline">Simulations &amp; Games</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Card 1: sim1.html -->
+                <a href="https://bernalie.github.io/portfolio/sim1.html" target="_blank" rel="noopener noreferrer" class="group flex flex-col justify-between bg-purple-50 hover:bg-purple-100/80 border border-purple-200 hover:border-emerald-500 rounded-xl p-4 transition-all duration-200 hover:-translate-y-0.5 shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                Project 01
+                            </span>
+                            <svg class="w-4 h-4 text-purple-400 group-hover:text-emerald-600 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </div>
+                        <h3 class="font-display text-base font-bold text-purple-950 group-hover:text-emerald-700 transition-colors mb-1.5">
+                            Simulation 1
+                        </h3>
+                        <p class="text-xs text-purple-800/80 leading-relaxed">
+                            Description coming soon
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-2.5 border-t border-purple-200 flex items-center justify-between text-xs font-semibold text-emerald-700">
+                        <span>Open Link</span>
+                        <span class="text-purple-600 group-hover:text-purple-950 transition-colors">sim1.html ↗</span>
+                    </div>
+                </a>
+
+                <!-- Card 2: sim2.html -->
+                <a href="https://bernalie.github.io/portfolio/sim2.html" target="_blank" rel="noopener noreferrer" class="group flex flex-col justify-between bg-purple-50 hover:bg-purple-100/80 border border-purple-200 hover:border-emerald-500 rounded-xl p-4 transition-all duration-200 hover:-translate-y-0.5 shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                Project 02
+                            </span>
+                            <svg class="w-4 h-4 text-purple-400 group-hover:text-emerald-600 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </div>
+                        <h3 class="font-display text-base font-bold text-purple-950 group-hover:text-emerald-700 transition-colors mb-1.5">
+                            Simulation 2
+                        </h3>
+                        <p class="text-xs text-purple-800/80 leading-relaxed">
+                            Description coming soon
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-2.5 border-t border-purple-200 flex items-center justify-between text-xs font-semibold text-emerald-700">
+                        <span>Open Link</span>
+                        <span class="text-purple-600 group-hover:text-purple-950 transition-colors">sim2.html ↗</span>
+                    </div>
+                </a>
+
+                <!-- Card 3: game1.html -->
+                <a href="https://bernalie.github.io/portfolio/game1.html" target="_blank" rel="noopener noreferrer" class="group flex flex-col justify-between bg-purple-50 hover:bg-purple-100/80 border border-purple-200 hover:border-emerald-500 rounded-xl p-4 transition-all duration-200 hover:-translate-y-0.5 shadow-sm">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                Project 03
+                            </span>
+                            <svg class="w-4 h-4 text-purple-400 group-hover:text-emerald-600 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </div>
+                        <h3 class="font-display text-base font-bold text-purple-950 group-hover:text-emerald-700 transition-colors mb-1.5">
+                            Game 1
+                        </h3>
+                        <p class="text-xs text-purple-800/80 leading-relaxed">
+                            Description coming soon
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-2.5 border-t border-purple-200 flex items-center justify-between text-xs font-semibold text-emerald-700">
+                        <span>Open Link</span>
+                        <span class="text-purple-600 group-hover:text-purple-950 transition-colors">game1.html ↗</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </div>
+
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        mono: ['"Fira Code"', 'monospace'],
-                    },
-                    colors: {
-                        lavender: {
-                            50: '#FAF8FF',
-                            100: '#F3EEFF',
-                            200: '#E5DBFF',
-                            300: '#D0BFFF',
-                            400: '#B197FC',
-                            500: '#9775FA',
-                            600: '#7950F2',
-                        },
-                        botanical: {
-                            50: '#F2FBF5',
-                            100: '#E1F7E8',
-                            200: '#C3EED1',
-                            300: '#94DFB0',
-                            400: '#5CC988',
-                            500: '#37B26C',
-                            600: '#279155',
+        // =========================================================================
+        // 1. EASY-TO-TWEAK GAME SETTINGS (Modify these numbers anytime!)
+        // =========================================================================
+        const PLAYER_SPEED = 4.6;           // Horizontal movement speed of your officer
+        const JUMP_FORCE = -12.5;           // Upward jump velocity (more negative = higher jump)
+        const GRAVITY = 0.62;               // Downward pull per frame
+        const ENEMY_SPAWN_RATE = 115;       // Base frames between gangster spawns (lower = faster spawns)
+        const BULLET_SPEED = 11.5;          // How fast bullets fly across the street
+        const TARGET_KILLS_TO_WIN = 8;      // Base gangsters defeated in Level 1 (increases each level)
+        const PLAYER_FIRE_COOLDOWN = 14;    // Frames between your shots (lower = faster fire)
+        const ALLY_FIRE_COOLDOWN = 28;      // Frames between your coworkers' shots (lower = more help!)
+
+        // =========================================================================
+        // 2. CANVAS SETUP & RESPONSIVE SIZING
+        // =========================================================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const GAME_WIDTH = 960;
+        const GAME_HEIGHT = 540;
+        const GROUND_Y = 455;
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = GAME_WIDTH;
+            canvas.height = GAME_HEIGHT;
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+        }
+        window.addEventListener('resize', resizeCanvas);
+        document.addEventListener('fullscreenchange', () => {
+            updateFullscreenButtonUI();
+            setTimeout(resizeCanvas, 50);
+        });
+        resizeCanvas();
+
+        // Full Screen Toggle Logic (with theater-mode fallback for sandboxed iframes)
+        const gameShell = document.getElementById('game-shell');
+        const btnFullscreen = document.getElementById('btn-fullscreen');
+        const fsLabel = document.getElementById('fs-label');
+
+        function updateFullscreenButtonUI() {
+            const isFs = Boolean(document.fullscreenElement) || gameShell.classList.contains('expanded-mode');
+            fsLabel.textContent = isFs ? 'Exit Full' : 'Full Screen';
+        }
+
+        btnFullscreen.addEventListener('click', async () => {
+            const isNativeFs = Boolean(document.fullscreenElement);
+            const isExpanded = gameShell.classList.contains('expanded-mode');
+
+            if (isNativeFs) {
+                await document.exitFullscreen().catch(() => {});
+                gameShell.classList.remove('expanded-mode');
+            } else if (isExpanded) {
+                gameShell.classList.remove('expanded-mode');
+            } else {
+                try {
+                    if (gameShell.requestFullscreen) {
+                        await gameShell.requestFullscreen();
+                    } else {
+                        gameShell.classList.add('expanded-mode');
+                    }
+                } catch (err) {
+                    gameShell.classList.add('expanded-mode');
+                }
+            }
+            updateFullscreenButtonUI();
+            setTimeout(resizeCanvas, 50);
+        });
+
+        // =========================================================================
+        // 3. SYNTHESIZED SOUND EFFECTS (No external audio files needed)
+        // =========================================================================
+        let audioCtx = null;
+        function playSound(type) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'shoot') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(340, now);
+                    osc.frequency.exponentialRampToValueAtTime(75, now + 0.08);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'enemyShoot') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.exponentialRampToValueAtTime(60, now + 0.09);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'hit') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(140, now);
+                    osc.frequency.exponentialRampToValueAtTime(40, now + 0.12);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } else if (type === 'explosion') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(110, now);
+                    osc.frequency.exponentialRampToValueAtTime(24, now + 0.42);
+                    gain.gain.setValueAtTime(0.32, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+                    osc.start(now);
+                    osc.stop(now + 0.42);
+                } else if (type === 'win') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(330, now);
+                    osc.frequency.setValueAtTime(440, now + 0.1);
+                    osc.frequency.setValueAtTime(660, now + 0.2);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                }
+            } catch (e) {
+                // Audio fallback if blocked by browser policy
+            }
+        }
+
+        // =========================================================================
+        // 4. GAME STATE & ENTITIES
+        // =========================================================================
+        let gameState = 'START'; // 'START', 'PLAYING', 'LEVEL_CLEAR', 'GAMEOVER'
+        let currentLevel = 1;
+        let levelStartScore = 0;
+        let score = 0;
+        let kills = 0;
+        let frameCount = 0;
+        let spawnTimer = 0;
+        let screenShake = 0;
+        let levelBannerTimer = 0;
+
+        // Progressive Level Difficulty Scaling
+        function getLevelConfig(lvl) {
+            return {
+                targetKills: TARGET_KILLS_TO_WIN + (lvl - 1) * 4,
+                spawnRate: Math.max(36, Math.round(ENEMY_SPAWN_RATE - (lvl - 1) * 14)),
+                enemySpeedBase: 1.55 + (lvl - 1) * 0.28,
+                enemyFireMin: Math.max(28, 72 - (lvl - 1) * 8),
+                enemyFireRange: Math.max(22, 65 - (lvl - 1) * 7),
+                enemyHp: lvl,
+                enemyBulletSpeed: 6.8 + (lvl - 1) * 0.75,
+                enemyDamage: 14 + (lvl - 1) * 6,
+                maxEnemiesOnScreen: Math.min(9, 4 + Math.floor(lvl * 1.1))
+            };
+        }
+
+        // Input tracking
+        const keys = {
+            left: false,
+            right: false,
+            up: false,
+            shoot: false,
+            hide: false
+        };
+
+        // Street Cover Barricades (Police side)
+        const barricades = [
+            { x: 165, y: GROUND_Y - 48, width: 34, height: 48 },
+            { x: 325, y: GROUND_Y - 48, width: 34, height: 48 }
+        ];
+
+        // Player (Lead Police Officer)
+        const player = {
+            x: 110,
+            y: GROUND_Y - 74,
+            width: 34,
+            height: 74,
+            standHeight: 74,
+            crouchHeight: 40,
+            vx: 0,
+            vy: 0,
+            hp: 100,
+            maxHp: 100,
+            onGround: true,
+            isHiding: false,
+            fireCooldown: 0,
+            muzzleFlash: 0,
+            facing: 1
+        };
+
+        // Police Squad Coworkers (AI Allies who actively fight & take cover with you)
+        let allies = [];
+        function resetAllies() {
+            allies = [
+                {
+                    name: 'SGT. REX',
+                    x: 55,
+                    homeX: 55,
+                    y: GROUND_Y - 72,
+                    width: 32,
+                    height: 72,
+                    standHeight: 72,
+                    crouchHeight: 40,
+                    hp: 100,
+                    maxHp: 100,
+                    isHiding: false,
+                    fireCooldown: 12,
+                    muzzleFlash: 0,
+                    moveDir: 1
+                },
+                {
+                    name: 'OFC. NOVA',
+                    x: 245,
+                    homeX: 245,
+                    y: GROUND_Y - 72,
+                    width: 32,
+                    height: 72,
+                    standHeight: 72,
+                    crouchHeight: 40,
+                    hp: 100,
+                    maxHp: 100,
+                    isHiding: false,
+                    fireCooldown: 24,
+                    muzzleFlash: 0,
+                    moveDir: -1
+                }
+            ];
+        }
+
+        let enemies = [];
+        let bullets = [];
+        let particles = [];
+        let floatingTexts = [];
+        let floatingCanisters = [];
+        let canisterSpawnTimer = 180;
+
+        // Pre-generated dark city skyline buildings
+        const skyline = [
+            { x: 0, w: 110, h: 240 },
+            { x: 100, w: 130, h: 310 },
+            { x: 220, w: 95, h: 210 },
+            { x: 305, w: 145, h: 340 },
+            { x: 440, w: 120, h: 260 },
+            { x: 550, w: 150, h: 320 },
+            { x: 690, w: 115, h: 230 },
+            { x: 795, w: 170, h: 295 }
+        ];
+
+        // =========================================================================
+        // 5. INPUT LISTENERS (Keyboard + Mouse + Touch Buttons)
+        // =========================================================================
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
+                keys.up = true;
+                if (gameState === 'PLAYING') e.preventDefault();
+            }
+            if (e.code === 'ControlLeft' || e.code === 'ControlRight' || e.code === 'KeyF') {
+                keys.shoot = true;
+                if (gameState === 'PLAYING') e.preventDefault();
+            }
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+                keys.hide = true;
+                if (gameState === 'PLAYING') e.preventDefault();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') keys.up = false;
+            if (e.code === 'ControlLeft' || e.code === 'ControlRight' || e.code === 'KeyF') keys.shoot = false;
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.hide = false;
+        });
+
+        window.addEventListener('blur', () => {
+            keys.left = keys.right = keys.up = keys.shoot = keys.hide = false;
+        });
+
+        // Allow clicking or tapping directly on the canvas to shoot
+        canvas.addEventListener('mousedown', () => {
+            if (gameState === 'PLAYING') keys.shoot = true;
+        });
+        window.addEventListener('mouseup', () => {
+            keys.shoot = false;
+        });
+
+        function bindHoldButton(btnId, keyName) {
+            const btn = document.getElementById(btnId);
+            const start = (e) => {
+                e.preventDefault();
+                keys[keyName] = true;
+            };
+            const end = (e) => {
+                e.preventDefault();
+                keys[keyName] = false;
+            };
+            btn.addEventListener('mousedown', start);
+            btn.addEventListener('mouseup', end);
+            btn.addEventListener('mouseleave', end);
+            btn.addEventListener('touchstart', start, { passive: false });
+            btn.addEventListener('touchend', end, { passive: false });
+            btn.addEventListener('touchcancel', end, { passive: false });
+        }
+
+        bindHoldButton('btn-left', 'left');
+        bindHoldButton('btn-right', 'right');
+        bindHoldButton('btn-jump', 'up');
+        bindHoldButton('btn-hide', 'hide');
+        bindHoldButton('btn-shoot', 'shoot');
+
+        // =========================================================================
+        // 6. LEVEL & GAME FLOW FUNCTIONS
+        // =========================================================================
+        const overlayScreen = document.getElementById('overlay-screen');
+        const overlayBadge = document.getElementById('overlay-badge');
+        const overlayTitle = document.getElementById('overlay-title');
+        const overlaySubtitle = document.getElementById('overlay-subtitle');
+        const startBtn = document.getElementById('start-btn');
+
+        function startLevel(levelNum, preserveScore = false) {
+            currentLevel = levelNum;
+            if (!preserveScore) {
+                score = 0;
+                levelStartScore = 0;
+                player.hp = player.maxHp;
+            } else {
+                levelStartScore = score;
+                player.hp = Math.min(player.maxHp, player.hp + 20);
+            }
+
+            kills = 0;
+            frameCount = 0;
+            spawnTimer = 25;
+            canisterSpawnTimer = 140;
+            screenShake = 0;
+            levelBannerTimer = 130;
+
+            player.x = 110;
+            player.y = GROUND_Y - player.standHeight;
+            player.vx = 0;
+            player.vy = 0;
+            player.onGround = true;
+            player.isHiding = false;
+            player.fireCooldown = 0;
+
+            resetAllies();
+            enemies = [];
+            bullets = [];
+            particles = [];
+            floatingTexts = [];
+            floatingCanisters = [];
+
+            // Spawn 2 initial gangsters right away so action starts immediately
+            spawnEnemy();
+            spawnEnemy();
+            enemies[1].x = GAME_WIDTH + 95;
+
+            gameState = 'PLAYING';
+            overlayScreen.classList.add('hidden');
+            updateHUD();
+        }
+
+        startBtn.addEventListener('click', () => {
+            if (gameState === 'LEVEL_CLEAR') {
+                startLevel(currentLevel + 1, true);
+            } else if (gameState === 'GAMEOVER') {
+                score = levelStartScore;
+                player.hp = player.maxHp;
+                startLevel(currentLevel, false);
+            } else {
+                startLevel(1, false);
+            }
+        });
+
+        function showOverlay(badge, title, subtitle, btnText, isWin) {
+            overlayBadge.textContent = badge;
+            overlayTitle.textContent = title;
+            overlaySubtitle.textContent = subtitle;
+            startBtn.textContent = btnText;
+
+            if (isWin) {
+                overlayBadge.className = 'px-3 py-1 text-xs font-bold uppercase tracking-widest bg-white/15 text-white border border-white/40 rounded-full mb-3';
+                overlayTitle.className = 'font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-white mb-2';
+            } else {
+                overlayBadge.className = 'px-3 py-1 text-xs font-bold uppercase tracking-widest bg-red-600/20 text-red-500 border border-red-600/40 rounded-full mb-3';
+                overlayTitle.className = 'font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-red-500 mb-2';
+            }
+
+            overlayScreen.classList.remove('hidden');
+        }
+
+        function updateHUD() {
+            const cfg = getLevelConfig(currentLevel);
+            const hpPercent = Math.max(0, Math.round((player.hp / player.maxHp) * 100));
+            document.getElementById('hud-level-badge').textContent = `LVL ${currentLevel}`;
+            document.getElementById('hud-hp-text').textContent = `${hpPercent}%`;
+            document.getElementById('hud-hp-bar').style.width = `${hpPercent}%`;
+            document.getElementById('hud-kills').textContent = `${kills} / ${cfg.targetKills}`;
+            document.getElementById('hud-score').textContent = score.toLocaleString();
+        }
+
+        // =========================================================================
+        // 7. HELPER FUNCTIONS (Spawning, Shooting, Floating Canisters, Particles)
+        // =========================================================================
+        function spawnEnemy() {
+            const cfg = getLevelConfig(currentLevel);
+            if (enemies.length >= cfg.maxEnemiesOnScreen) return;
+
+            const stopX = 520 + Math.random() * 340;
+            enemies.push({
+                x: GAME_WIDTH + 30 + Math.random() * 60,
+                y: GROUND_Y - 74,
+                width: 34,
+                height: 74,
+                speed: cfg.enemySpeedBase + Math.random() * 0.7,
+                stopX: stopX,
+                hp: cfg.enemyHp,
+                maxHp: cfg.enemyHp,
+                fireTimer: cfg.enemyFireMin + Math.floor(Math.random() * cfg.enemyFireRange),
+                muzzleFlash: 0,
+                hitFlash: 0
+            });
+        }
+
+        // Floating Explosive Canisters drifting in from nowhere across the street
+        function spawnFloatingCanister() {
+            const fromRight = Math.random() < 0.65;
+            const yPos = GROUND_Y - 125 - Math.random() * 145; // Mid-air street height
+            floatingCanisters.push({
+                x: fromRight ? GAME_WIDTH + 28 : -28,
+                y: yPos,
+                baseY: yPos,
+                width: 24,
+                height: 36,
+                vx: fromRight ? -(1.4 + Math.random() * 1.1) : (1.4 + Math.random() * 1.1),
+                bobOffset: Math.random() * Math.PI * 2,
+                pulse: 0
+            });
+        }
+
+        function detonateCanister(canister, triggeredByTeam) {
+            playSound('explosion');
+            screenShake = 14;
+            const cx = canister.x + canister.width / 2;
+            const cy = canister.y + canister.height / 2;
+            const blastRadius = 175;
+
+            createParticles(cx, cy, '#ff2a2a', 26);
+            createParticles(cx, cy, '#ffffff', 14);
+            addFloatingText(cx, cy - 20, 'BOOM!', '#ff3333');
+
+            if (triggeredByTeam === 'POLICE') {
+                // Your squad shot the floating canister -> wipes out nearby gangsters!
+                let blastedCount = 0;
+                for (let i = enemies.length - 1; i >= 0; i--) {
+                    const e = enemies[i];
+                    const ex = e.x + e.width / 2;
+                    const ey = e.y + e.height / 2;
+                    if (Math.hypot(ex - cx, ey - cy) <= blastRadius) {
+                        createParticles(ex, ey, '#dc2626', 16);
+                        enemies.splice(i, 1);
+                        kills++;
+                        blastedCount++;
+                        score += 150 * currentLevel;
+                    }
+                }
+                if (blastedCount > 0) {
+                    addFloatingText(cx, cy - 42, `BLAST x${blastedCount}!`, '#ffffff');
+                }
+                updateHUD();
+
+                const cfg = getLevelConfig(currentLevel);
+                if (kills >= cfg.targetKills) {
+                    score += 300 * currentLevel;
+                    updateHUD();
+                    playSound('win');
+                    gameState = 'LEVEL_CLEAR';
+                    showOverlay(
+                        `Level ${currentLevel} Cleared`,
+                        'Street Secured!',
+                        `Squad eliminated all ${cfg.targetKills} gangsters! +20 HP backup medkit applied. Ready for Level ${currentLevel + 1}?`,
+                        `Start Level ${currentLevel + 1}`,
+                        true
+                    );
+                }
+            } else {
+                // A gangster shot the floating canister near your squad!
+                const px = player.x + player.width / 2;
+                const py = player.y + player.height / 2;
+                if (Math.hypot(px - cx, py - cy) <= blastRadius + 25) {
+                    const dmg = player.isHiding ? 45 : 100;
+                    player.hp = Math.max(0, player.hp - dmg);
+                    addFloatingText(px, player.y - 12, `-${dmg} BLAST!`, '#ff2222');
+                    updateHUD();
+                    if (player.hp <= 0) {
+                        gameState = 'GAMEOVER';
+                        showOverlay(
+                            `Defeated on Level ${currentLevel}`,
+                            'Officer Down',
+                            `Caught in a canister explosion! Score: ${score.toLocaleString()}. Retry Level ${currentLevel} right away.`,
+                            `Retry Level ${currentLevel}`,
+                            false
+                        );
+                        return;
+                    }
+                }
+                allies.forEach((ally) => {
+                    if (ally.hp <= 0) return;
+                    const ax = ally.x + ally.width / 2;
+                    const ay = ally.y + ally.height / 2;
+                    if (Math.hypot(ax - cx, ay - cy) <= blastRadius + 20) {
+                        ally.hp = Math.max(0, ally.hp - 70);
+                        createParticles(ax, ay, '#ef4444', 12);
+                    }
+                });
+            }
+        }
+
+        function createParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: (Math.random() - 0.7) * 8,
+                    size: 2 + Math.random() * 4,
+                    color: color,
+                    life: 18 + Math.random() * 14
+                });
+            }
+        }
+
+        function addFloatingText(x, y, text, color) {
+            floatingTexts.push({
+                x: x,
+                y: y,
+                text: text,
+                color: color,
+                life: 38
+            });
+        }
+
+        function shootBullet(x, y, vx, vy, team, damage) {
+            bullets.push({
+                x: x,
+                y: y,
+                vx: vx,
+                vy: vy,
+                team: team,
+                damage: damage,
+                width: 12,
+                height: 4
+            });
+        }
+
+        function isProtectedByBarricade(entity) {
+            const centerX = entity.x + entity.width / 2;
+            for (const b of barricades) {
+                if (centerX >= b.x - 16 && centerX <= b.x + b.width + 12) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // =========================================================================
+        // 8. MAIN UPDATE LOOP
+        // =========================================================================
+        function update() {
+            if (gameState !== 'PLAYING') return;
+
+            frameCount++;
+            if (screenShake > 0) screenShake--;
+            if (levelBannerTimer > 0) levelBannerTimer--;
+
+            const cfg = getLevelConfig(currentLevel);
+
+            // 1. Player Hiding / Crouching Logic (SHIFT)
+            player.isHiding = keys.hide && player.onGround;
+            const prevBottom = player.y + player.height;
+            player.height = player.isHiding ? player.crouchHeight : player.standHeight;
+            player.y = prevBottom - player.height;
+
+            // 2. Player Horizontal Movement
+            const moveSpeed = player.isHiding ? PLAYER_SPEED * 0.45 : PLAYER_SPEED;
+            if (keys.left) {
+                player.vx = -moveSpeed;
+            } else if (keys.right) {
+                player.vx = moveSpeed;
+            } else {
+                player.vx = 0;
+            }
+            player.x += player.vx;
+            player.x = Math.max(20, Math.min(430, player.x));
+
+            // 3. Player Jump & Gravity
+            if (keys.up && player.onGround && !player.isHiding) {
+                player.vy = JUMP_FORCE;
+                player.onGround = false;
+            }
+            player.vy += GRAVITY;
+            player.y += player.vy;
+
+            if (player.y + player.height >= GROUND_Y) {
+                player.y = GROUND_Y - player.height;
+                player.vy = 0;
+                player.onGround = true;
+            }
+
+            // 4. Player Shooting (CTRL / F / Click)
+            if (player.fireCooldown > 0) player.fireCooldown--;
+            if (player.muzzleFlash > 0) player.muzzleFlash--;
+
+            if (keys.shoot && player.fireCooldown <= 0 && !player.isHiding) {
+                player.fireCooldown = PLAYER_FIRE_COOLDOWN;
+                player.muzzleFlash = 4;
+                playSound('shoot');
+                shootBullet(player.x + player.width + 6, player.y + 22, BULLET_SPEED, 0, 'POLICE', 1);
+            }
+
+            // 5. Police Squad Coworkers AI (Active Crossfire + Squad Cover Sync)
+            allies.forEach((ally, idx) => {
+                if (ally.hp <= 0) return;
+                if (ally.fireCooldown > 0) ally.fireCooldown--;
+                if (ally.muzzleFlash > 0) ally.muzzleFlash--;
+
+                // Squad Cover Sync: duck behind barricades when player hides
+                ally.isHiding = player.isHiding;
+                const allyBottom = ally.y + ally.height;
+                ally.height = ally.isHiding ? ally.crouchHeight : ally.standHeight;
+                ally.y = allyBottom - ally.height;
+
+                if (ally.isHiding) {
+                    const nearestCover = barricades[idx % barricades.length];
+                    const targetX = nearestCover.x - 14;
+                    ally.x += (targetX - ally.x) * 0.14;
+                } else {
+                    // Tactical patrol around home position
+                    ally.x += ally.moveDir * 0.65;
+                    if (ally.x > ally.homeX + 26) ally.moveDir = -1;
+                    if (ally.x < ally.homeX - 22) ally.moveDir = 1;
+                }
+
+                // Aim & fire cleanly over barricades at nearest gangster or incoming floating canister
+                if (!ally.isHiding && ally.fireCooldown <= 0 && enemies.length > 0) {
+                    let closestEnemy = enemies[0];
+                    for (const e of enemies) {
+                        if (e.x < closestEnemy.x) closestEnemy = e;
+                    }
+                    if (closestEnemy.x < GAME_WIDTH + 10) {
+                        ally.fireCooldown = ALLY_FIRE_COOLDOWN + idx * 8;
+                        ally.muzzleFlash = 4;
+                        const gunX = ally.x + ally.width + 6;
+                        const gunY = ally.y + 20; // Elevated above barricades so shots never clip cover
+                        const targetY = closestEnemy.y + 26;
+                        const dx = Math.max(120, closestEnemy.x - gunX);
+                        const dy = targetY - gunY;
+                        const dist = Math.hypot(dx, dy);
+                        shootBullet(
+                            gunX,
+                            gunY,
+                            (dx / dist) * (BULLET_SPEED * 0.95),
+                            (dy / dist) * (BULLET_SPEED * 0.95),
+                            'POLICE',
+                            1
+                        );
+                    }
+                }
+            });
+
+            // 6. Floating Canister Spawning & Drift Motion
+            canisterSpawnTimer--;
+            if (canisterSpawnTimer <= 0 && floatingCanisters.length < 2) {
+                spawnFloatingCanister();
+                canisterSpawnTimer = 260 + Math.floor(Math.random() * 140);
+            }
+
+            for (let i = floatingCanisters.length - 1; i >= 0; i--) {
+                const c = floatingCanisters[i];
+                c.x += c.vx;
+                c.bobOffset += 0.05;
+                c.y = c.baseY + Math.sin(c.bobOffset) * 14;
+                c.pulse = (c.pulse + 0.08) % (Math.PI * 2);
+
+                if (c.x < -60 || c.x > GAME_WIDTH + 60) {
+                    floatingCanisters.splice(i, 1);
+                }
+            }
+
+            // 7. Spawn Gangsters
+            spawnTimer--;
+            if (spawnTimer <= 0) {
+                spawnEnemy();
+                spawnTimer = cfg.spawnRate;
+            }
+
+            // 8. Update Gangsters
+            enemies.forEach((enemy) => {
+                if (enemy.hitFlash > 0) enemy.hitFlash--;
+                if (enemy.muzzleFlash > 0) enemy.muzzleFlash--;
+
+                if (enemy.x > enemy.stopX) {
+                    enemy.x -= enemy.speed;
+                }
+
+                enemy.fireTimer--;
+                if (enemy.fireTimer <= 0 && enemy.x < GAME_WIDTH - 20) {
+                    enemy.fireTimer = cfg.enemyFireMin + Math.floor(Math.random() * cfg.enemyFireRange);
+                    enemy.muzzleFlash = 4;
+                    playSound('enemyShoot');
+
+                    const targetAlly = allies.find(a => a.hp > 0 && Math.random() < 0.25);
+                    const target = targetAlly || player;
+                    const aimY = (target.y + target.height * 0.45) - (enemy.y + 24);
+                    const aimX = (target.x + target.width / 2) - enemy.x;
+                    const dist = Math.hypot(aimX, aimY) || 1;
+                    const speed = cfg.enemyBulletSpeed;
+
+                    shootBullet(
+                        enemy.x - 8,
+                        enemy.y + 24,
+                        (aimX / dist) * speed,
+                        (aimY / dist) * speed,
+                        'GANG',
+                        cfg.enemyDamage
+                    );
+                }
+            });
+
+            // 9. Update Bullets & Collision Detection
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const b = bullets[i];
+                b.x += b.vx;
+                b.y += b.vy;
+
+                if (b.x < -30 || b.x > GAME_WIDTH + 30 || b.y < 0 || b.y > GROUND_Y) {
+                    bullets.splice(i, 1);
+                    continue;
+                }
+
+                // Check collision with Floating Explosive Canisters
+                let hitCanister = false;
+                for (let cIdx = floatingCanisters.length - 1; cIdx >= 0; cIdx--) {
+                    const c = floatingCanisters[cIdx];
+                    if (
+                        b.x < c.x + c.width &&
+                        b.x + b.width > c.x &&
+                        b.y < c.y + c.height &&
+                        b.y + b.height > c.y
+                    ) {
+                        floatingCanisters.splice(cIdx, 1);
+                        bullets.splice(i, 1);
+                        detonateCanister(c, b.team);
+                        hitCanister = true;
+                        break;
+                    }
+                }
+                if (hitCanister || gameState !== 'PLAYING') continue;
+
+                // Barricades block low bullets
+                let blockedByCover = false;
+                for (const bar of barricades) {
+                    if (
+                        b.x < bar.x + bar.width &&
+                        b.x + b.width > bar.x &&
+                        b.y < bar.y + bar.height &&
+                        b.y + b.height > bar.y
+                    ) {
+                        createParticles(b.x, b.y, '#ef4444', 5);
+                        bullets.splice(i, 1);
+                        blockedByCover = true;
+                        break;
+                    }
+                }
+                if (blockedByCover) continue;
+
+                if (b.team === 'POLICE') {
+                    // Check hit on Gangsters
+                    for (let j = enemies.length - 1; j >= 0; j--) {
+                        const e = enemies[j];
+                        if (
+                            b.x < e.x + e.width &&
+                            b.x + b.width > e.x &&
+                            b.y < e.y + e.height &&
+                            b.y + b.height > e.y
+                        ) {
+                            e.hp -= b.damage;
+                            e.hitFlash = 4;
+                            createParticles(b.x, b.y, '#dc2626', 8);
+                            bullets.splice(i, 1);
+
+                            if (e.hp <= 0) {
+                                playSound('hit');
+                                createParticles(e.x + e.width / 2, e.y + e.height / 2, '#ef4444', 18);
+                                const pts = 100 * currentLevel;
+                                addFloatingText(e.x, e.y - 10, `+${pts}`, '#ffffff');
+                                enemies.splice(j, 1);
+                                kills++;
+                                score += pts;
+                                updateHUD();
+
+                                if (kills >= cfg.targetKills) {
+                                    score += 250 * currentLevel;
+                                    updateHUD();
+                                    playSound('win');
+                                    gameState = 'LEVEL_CLEAR';
+                                    showOverlay(
+                                        `Level ${currentLevel} Cleared`,
+                                        'Street Secured!',
+                                        `Your police squad eliminated all ${cfg.targetKills} gangsters! +20 HP backup medkit applied. Ready for Level ${currentLevel + 1}?`,
+                                        `Start Level ${currentLevel + 1}`,
+                                        true
+                                    );
+                                    return;
+                                }
+                            }
+                            break;
+                        }
+                    }
+                } else if (b.team === 'GANG') {
+                    // Check hit on Player
+                    if (
+                        b.x < player.x + player.width &&
+                        b.x + b.width > player.x &&
+                        b.y < player.y + player.height &&
+                        b.y + b.height > player.y
+                    ) {
+                        bullets.splice(i, 1);
+                        if (player.isHiding && isProtectedByBarricade(player)) {
+                            createParticles(b.x, b.y, '#ffffff', 4);
+                            addFloatingText(player.x, player.y - 12, 'BLOCKED!', '#a3a3a3');
+                        } else {
+                            playSound('hit');
+                            screenShake = 7;
+                            const dmg = player.isHiding ? Math.ceil(b.damage * 0.4) : b.damage;
+                            player.hp = Math.max(0, player.hp - dmg);
+                            createParticles(player.x + player.width / 2, player.y + 25, '#dc2626', 12);
+                            addFloatingText(player.x, player.y - 12, `-${dmg} HP`, '#ef4444');
+                            updateHUD();
+
+                            if (player.hp <= 0) {
+                                gameState = 'GAMEOVER';
+                                showOverlay(
+                                    `Defeated on Level ${currentLevel}`,
+                                    'Officer Down',
+                                    `You were taken out on Level ${currentLevel} with ${kills}/${cfg.targetKills} gangsters defeated. Retry Level ${currentLevel} right away!`,
+                                    `Retry Level ${currentLevel}`,
+                                    false
+                                );
+                                return;
+                            }
+                        }
+                        continue;
+                    }
+
+                    // Check hit on Coworkers
+                    for (const ally of allies) {
+                        if (ally.hp <= 0) continue;
+                        if (
+                            b.x < ally.x + ally.width &&
+                            b.x + b.width > ally.x &&
+                            b.y < ally.y + ally.height &&
+                            b.y + b.height > ally.y
+                        ) {
+                            bullets.splice(i, 1);
+                            if (!ally.isHiding) {
+                                ally.hp = Math.max(0, ally.hp - 12);
+                                createParticles(ally.x + ally.width / 2, ally.y + 25, '#dc2626', 6);
+                            }
+                            break;
                         }
                     }
                 }
             }
-        }
-    </script>
 
-    <style>
-        /* Smooth transitions between theme switches and filter states */
-        body {
-            transition: background-color 0.4s ease, color 0.4s ease;
-        }
-        
-        .card-transition {
-            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        /* Subtle organic floating background shapes */
-        @keyframes floatSlow {
-            0%, 100% { transform: translate(0, 0) rotate(0deg); }
-            50% { transform: translate(15px, -15px) rotate(3deg); }
-        }
-        .animate-float-slow {
-            animation: floatSlow 12s ease-in-out infinite;
-        }
-
-        /* Custom scrollbar for a polished feel */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #FAF8FF;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #D0BFFF;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #9775FA;
-        }
-    </style>
-</head>
-<body class="bg-white text-slate-800 antialiased selection:bg-lavender-200 selection:text-lavender-600 min-h-screen flex flex-col">
-
-    <!-- =====================================================================
-         SAMPLE PICKER BAR (Top Control Panel to switch between 4 Designs)
-         Once you pick your favorite, we can remove this bar!
-         ===================================================================== -->
-    <div class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-lavender-200 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600">
-                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-botanical-100 text-botanical-600">
-                    <i class="ph-bold ph-sparkle"></i>
-                </span>
-                <span>Portfolio Style Switcher:</span>
-            </div>
-            
-            <!-- 4 Sample Selector Buttons -->
-            <div class="flex flex-wrap justify-center gap-1.5 sm:gap-2" id="style-switcher">
-                <button onclick="setTheme('botanical')" id="btn-theme-botanical" class="theme-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer">
-                    1. Botanical Breeze
-                </button>
-                <button onclick="setTheme('bento')" id="btn-theme-bento" class="theme-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer">
-                    2. Lavender Bento
-                </button>
-                <button onclick="setTheme('studio')" id="btn-theme-studio" class="theme-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer">
-                    3. Crisp Studio
-                </button>
-                <button onclick="setTheme('glass')" id="btn-theme-glass" class="theme-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer">
-                    4. Soft Glass
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Decorative Ambient Background Blobs (Toggled/Styled dynamically by theme) -->
-    <div id="ambient-bg" class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-        <div class="absolute -top-24 -left-24 w-96 h-96 bg-lavender-200/40 rounded-full blur-3xl animate-float-slow"></div>
-        <div class="absolute top-1/3 -right-24 w-96 h-96 bg-botanical-200/40 rounded-full blur-3xl animate-float-slow" style="animation-delay: -4s;"></div>
-        <div class="absolute -bottom-24 left-1/3 w-96 h-96 bg-lavender-100/50 rounded-full blur-3xl animate-float-slow" style="animation-delay: -8s;"></div>
-    </div>
-
-    <!-- =====================================================================
-         MAIN PORTFOLIO CONTAINER
-         ===================================================================== -->
-    <main id="portfolio-wrapper" class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-        
-        <!-- HEADER SECTION -->
-        <header id="portfolio-header" class="mb-10 sm:mb-14 transition-all duration-300">
-            <!-- Dynamically populated based on selected theme sample -->
-        </header>
-
-        <!-- CATEGORY FILTER BUTTONS -->
-        <section aria-label="Project Categories" class="mb-8 sm:mb-10">
-            <div id="filter-container" class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <!-- Filter buttons injected by JS -->
-            </div>
-        </section>
-
-        <!-- PROJECT GALLERY GRID -->
-        <section aria-label="Projects">
-            <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                <!-- Project cards injected by JS -->
-            </div>
-        </section>
-
-    </main>
-
-    <!-- SIMPLE FOOTER -->
-    <footer class="border-t border-slate-100 bg-white/60 backdrop-blur-sm py-8 mt-12">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-            <p class="font-medium text-slate-600">Bernalie's CS Portfolio</p>
-            <p class="text-xs text-slate-400">Built for simulations, websites, games &amp; creative code</p>
-        </div>
-    </footer>
-
-    <!-- =====================================================================
-         PORTFOLIO LOGIC & DATA
-         ===================================================================== -->
-    <script>
-        // 1. PROJECT DATA
-        // Your first simulation is active at root: "sim1.html"
-        // Placeholder slots are included so you can see how the grid and filters work!
-        const projects = [
-            {
-                id: 'sim-1',
-                title: 'Simulation 01',
-                category: 'sims',
-                categoryLabel: 'Simulation',
-                url: 'sim1.html',
-                isPlaceholder: false,
-                description: 'My very first interactive computer science simulation built from scratch.',
-                tags: ['HTML5', 'JavaScript', 'Simulation'],
-                icon: 'ph-atom',
-                accent: 'lavender'
-            },
-            {
-                id: 'site-placeholder',
-                title: 'Upcoming Website',
-                category: 'sites',
-                categoryLabel: 'Website',
-                url: '#',
-                isPlaceholder: true,
-                description: 'Space reserved for my next clean and bright web design project.',
-                tags: ['Web Design', 'Coming Soon'],
-                icon: 'ph-globe-hemisphere-west',
-                accent: 'botanical'
-            },
-            {
-                id: 'game-placeholder',
-                title: 'Upcoming Game',
-                category: 'games',
-                categoryLabel: 'Game',
-                url: '#',
-                isPlaceholder: true,
-                description: 'Space reserved for a fun interactive browser game.',
-                tags: ['Game Dev', 'Coming Soon'],
-                icon: 'ph-game-controller',
-                accent: 'lavender'
-            },
-            {
-                id: 'other-placeholder',
-                title: 'Experimental Code',
-                category: 'other',
-                categoryLabel: 'Other',
-                url: '#',
-                isPlaceholder: true,
-                description: 'Creative coding experiments, algorithms, and handy mini-apps.',
-                tags: ['CS Lab', 'Coming Soon'],
-                icon: 'ph-code-block',
-                accent: 'botanical'
+            // 10. Update Particles & Floating Text
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.25;
+                p.life--;
+                if (p.life <= 0) particles.splice(i, 1);
             }
-        ];
 
-        // 2. CATEGORIES CONFIGURATION
-        const categories = [
-            { id: 'all', label: 'All', icon: 'ph-squares-four' },
-            { id: 'sims', label: 'Sims', icon: 'ph-atom' },
-            { id: 'sites', label: 'Sites', icon: 'ph-browser' },
-            { id: 'games', label: 'Games', icon: 'ph-game-controller' },
-            { id: 'other', label: 'Other', icon: 'ph-sparkle' }
-        ];
-
-        // Current Application State
-        let currentTheme = 'botanical'; // 'botanical' | 'bento' | 'studio' | 'glass'
-        let currentCategory = 'all';
-
-        // 3. THEME DEFINITIONS (4 Distinct Samples in Light Purple, Green & White)
-        const themes = {
-            botanical: {
-                name: 'Botanical Breeze',
-                bodyClass: 'bg-gradient-to-br from-white via-botanical-50/60 to-lavender-50/70 text-slate-800',
-                showBlobs: true,
-                headerHTML: `
-                    <div class="text-center max-w-2xl mx-auto">
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-botanical-100/80 text-botanical-600 text-xs font-bold tracking-wide uppercase mb-5 shadow-xs">
-                            <span class="w-2 h-2 rounded-full bg-botanical-500 animate-pulse"></span>
-                            Computer Science &amp; Creative Code
-                        </div>
-                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 mb-4">
-                            Bernalie's <span class="text-transparent bg-clip-text bg-gradient-to-r from-lavender-600 to-botanical-500">CS Portfolio</span>
-                        </h1>
-                        <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
-                            Welcome to my digital garden of interactive simulations, bright websites, browser games, and coding experiments.
-                        </p>
-                    </div>
-                `,
-                filterAlign: 'justify-center',
-                getFilterBtnClass: (isActive) => isActive
-                    ? 'bg-botanical-500 text-white shadow-md shadow-botanical-500/25 scale-105'
-                    : 'bg-white/90 text-slate-600 hover:bg-lavender-100 hover:text-lavender-600 border border-slate-200/80',
-                renderCard: (project) => `
-                    <a href="${project.url}" target="_blank" rel="noopener noreferrer" 
-                       class="group card-transition block bg-white rounded-3xl p-6 sm:p-7 border border-botanical-100 shadow-sm hover:shadow-xl hover:shadow-lavender-200/40 hover:-translate-y-1.5 flex flex-col justify-between h-full relative overflow-hidden">
-                        <!-- Top Soft Gradient Accent -->
-                        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r ${project.accent === 'lavender' ? 'from-lavender-400 to-lavender-200' : 'from-botanical-400 to-botanical-200'}"></div>
-                        
-                        <div>
-                            <div class="flex items-center justify-between mb-5">
-                                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-transform group-hover:scale-110 ${project.accent === 'lavender' ? 'bg-lavender-100 text-lavender-600' : 'bg-botanical-100 text-botanical-600'}">
-                                    <i class="ph-duotone ${project.icon}"></i>
-                                </div>
-                                <span class="px-3 py-1 rounded-full text-xs font-bold ${project.accent === 'lavender' ? 'bg-lavender-50 text-lavender-600' : 'bg-botanical-50 text-botanical-600'}">
-                                    ${project.categoryLabel}
-                                </span>
-                            </div>
-                            
-                            <h3 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-lavender-600 transition-colors flex items-center gap-2">
-                                ${project.title}
-                                ${project.isPlaceholder ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">Slot</span>' : ''}
-                            </h3>
-                            <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                                ${project.description}
-                            </p>
-                        </div>
-
-                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-                            <div class="flex flex-wrap gap-1.5">
-                                ${project.tags.map(tag => `<span class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-slate-50 text-slate-500">${tag}</span>`).join('')}
-                            </div>
-                            <span class="inline-flex items-center gap-1 text-sm font-bold text-botanical-600 group-hover:translate-x-1 transition-transform">
-                                Open <i class="ph-bold ph-arrow-up-right"></i>
-                            </span>
-                        </div>
-                    </a>
-                `
-            },
-
-            bento: {
-                name: 'Lavender Bento',
-                bodyClass: 'bg-lavender-50/70 text-slate-800',
-                showBlobs: false,
-                headerHTML: `
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-                        <div class="lg:col-span-2 bg-white rounded-3xl p-7 sm:p-10 border border-lavender-200/80 shadow-xs flex flex-col justify-center">
-                            <span class="inline-block w-fit px-3 py-1 rounded-xl bg-lavender-100 text-lavender-600 text-xs font-bold mb-4">
-                                👋 Hello &amp; Welcome
-                            </span>
-                            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-3">
-                                Bernalie's CS Portfolio
-                            </h1>
-                            <p class="text-slate-600 text-base sm:text-lg max-w-xl">
-                                A clean collection of my simulations, websites, games, and coding projects. Click any card below to launch it in a new tab.
-                            </p>
-                        </div>
-                        <div class="bg-gradient-to-br from-lavender-400 to-botanical-400 rounded-3xl p-7 sm:p-8 text-white flex flex-col justify-between shadow-sm">
-                            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-2xl">
-                                <i class="ph-bold ph-rocket-launch"></i>
-                            </div>
-                            <div class="mt-6">
-                                <div class="text-3xl font-extrabold mb-1" id="bento-count">1 Active</div>
-                                <p class="text-white/90 text-sm font-medium">Featured: Simulation 01 (sim1.html)</p>
-                            </div>
-                        </div>
-                    </div>
-                `,
-                filterAlign: 'justify-start',
-                getFilterBtnClass: (isActive) => isActive
-                    ? 'bg-lavender-500 text-white shadow-sm'
-                    : 'bg-white text-slate-700 hover:bg-botanical-100 hover:text-botanical-600 border border-lavender-200/70',
-                renderCard: (project) => `
-                    <a href="${project.url}" target="_blank" rel="noopener noreferrer" 
-                       class="group card-transition block bg-white rounded-3xl p-6 border-2 ${project.isPlaceholder ? 'border-dashed border-lavender-200 opacity-85 hover:opacity-100' : 'border-lavender-200 hover:border-botanical-400'} shadow-xs hover:shadow-md flex flex-col justify-between h-full">
-                        <div>
-                            <div class="flex items-center justify-between mb-4">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold ${project.accent === 'lavender' ? 'bg-lavender-100 text-lavender-600' : 'bg-botanical-100 text-botanical-600'}">
-                                    <i class="ph-bold ${project.icon}"></i>
-                                    ${project.categoryLabel}
-                                </span>
-                                <div class="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-botanical-500 group-hover:text-white flex items-center justify-center text-slate-400 transition-colors">
-                                    <i class="ph-bold ph-arrow-up-right"></i>
-                                </div>
-                            </div>
-                            <h3 class="text-xl font-extrabold text-slate-900 mb-2">${project.title}</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed mb-5">${project.description}</p>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${project.tags.map(tag => `<span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-lavender-50 text-lavender-600">${tag}</span>`).join('')}
-                        </div>
-                    </a>
-                `
-            },
-
-            studio: {
-                name: 'Crisp Studio',
-                bodyClass: 'bg-white text-slate-900',
-                showBlobs: false,
-                headerHTML: `
-                    <div class="border-b-2 border-slate-100 pb-8 sm:pb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                        <div>
-                            <div class="flex items-center gap-2 font-mono text-xs font-medium text-botanical-600 mb-3">
-                                <span class="px-2 py-0.5 rounded bg-botanical-50 border border-botanical-200">~/bernalie/portfolio</span>
-                                <span>•</span>
-                                <span class="text-lavender-600">v1.0</span>
-                            </div>
-                            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
-                                Bernalie's CS Portfolio
-                            </h1>
-                        </div>
-                        <p class="text-slate-500 text-sm sm:text-base max-w-md">
-                            Minimalist index of simulations, websites, games, and software projects. All links open in a new tab.
-                        </p>
-                    </div>
-                `,
-                filterAlign: 'justify-start',
-                getFilterBtnClass: (isActive) => isActive
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-slate-50 text-slate-600 hover:bg-lavender-100 hover:text-lavender-600 border border-slate-200',
-                renderCard: (project) => `
-                    <a href="${project.url}" target="_blank" rel="noopener noreferrer" 
-                       class="group card-transition block bg-white rounded-2xl p-6 border border-slate-200 hover:border-lavender-400 hover:ring-4 hover:ring-lavender-100/60 flex flex-col justify-between h-full">
-                        <div>
-                            <div class="flex items-center justify-between font-mono text-xs mb-4">
-                                <span class="text-botanical-600 font-semibold uppercase tracking-wider">${project.categoryLabel}</span>
-                                <span class="text-slate-400 group-hover:text-lavender-600 transition-colors">${project.url}</span>
-                            </div>
-                            <h3 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-lavender-600 transition-colors">
-                                ${project.title}
-                            </h3>
-                            <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                                ${project.description}
-                            </p>
-                        </div>
-                        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
-                            <div class="flex gap-2">
-                                ${project.tags.map(tag => `<span class="font-mono text-[11px] px-2 py-0.5 rounded bg-botanical-50 text-botanical-600">${tag}</span>`).join('')}
-                            </div>
-                            <span class="text-xs font-bold text-slate-900 group-hover:text-lavender-600 flex items-center gap-1">
-                                Launch <i class="ph-bold ph-arrow-up-right"></i>
-                            </span>
-                        </div>
-                    </a>
-                `
-            },
-
-            glass: {
-                name: 'Soft Glass',
-                bodyClass: 'bg-gradient-to-tr from-lavender-100 via-white to-botanical-100 text-slate-800',
-                showBlobs: true,
-                headerHTML: `
-                    <div class="bg-white/65 backdrop-blur-xl border border-white rounded-3xl p-8 sm:p-12 shadow-lg shadow-lavender-200/30 text-center max-w-3xl mx-auto">
-                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-lavender-200 text-lavender-600 text-xs font-bold mb-4 shadow-2xs">
-                            <i class="ph-fill ph-sparkle text-botanical-500"></i>
-                            Interactive Project Showcase
-                        </div>
-                        <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 mb-4 tracking-tight">
-                            Bernalie's CS Portfolio
-                        </h1>
-                        <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto">
-                            Explore my creative computer science work—filter by simulations, websites, games, and more.
-                        </p>
-                    </div>
-                `,
-                filterAlign: 'justify-center',
-                getFilterBtnClass: (isActive) => isActive
-                    ? 'bg-gradient-to-r from-lavender-500 to-botanical-500 text-white shadow-md'
-                    : 'bg-white/70 backdrop-blur-md text-slate-700 hover:bg-white border border-white shadow-2xs',
-                renderCard: (project) => `
-                    <a href="${project.url}" target="_blank" rel="noopener noreferrer" 
-                       class="group card-transition block bg-white/70 backdrop-blur-lg rounded-3xl p-6 sm:p-7 border border-white shadow-md shadow-lavender-200/20 hover:bg-white/95 hover:-translate-y-1.5 flex flex-col justify-between h-full">
-                        <div>
-                            <div class="flex items-center justify-between mb-5">
-                                <span class="px-3.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-lavender-100 to-botanical-100 text-slate-700">
-                                    ${project.categoryLabel}
-                                </span>
-                                <div class="w-10 h-10 rounded-2xl bg-white shadow-xs flex items-center justify-center text-xl text-lavender-600 group-hover:bg-botanical-500 group-hover:text-white transition-colors">
-                                    <i class="ph-bold ${project.icon}"></i>
-                                </div>
-                            </div>
-                            <h3 class="text-xl font-extrabold text-slate-900 mb-2">${project.title}</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed mb-6">${project.description}</p>
-                        </div>
-                        <div class="flex items-center justify-between pt-3 border-t border-white/80">
-                            <span class="text-xs font-semibold text-slate-500">${project.tags.join(' • ')}</span>
-                            <span class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full bg-botanical-100 text-botanical-600 group-hover:bg-botanical-500 group-hover:text-white transition-colors">
-                                View <i class="ph-bold ph-arrow-up-right"></i>
-                            </span>
-                        </div>
-                    </a>
-                `
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y -= 0.9;
+                ft.life--;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
             }
-        };
+        }
 
-        // 4. RENDER FUNCTIONS
-        function setTheme(themeKey) {
-            currentTheme = themeKey;
-            const theme = themes[themeKey];
+        // =========================================================================
+        // 9. RENDERING (Pure Black, Red & White Canvas Shapes)
+        // =========================================================================
+        function drawCharacter(char, role) {
+            const x = char.x;
+            const y = char.y;
+            const w = char.width;
+            const h = char.height;
+            const isCrouching = h < 55;
+            const isPolice = role === 'PLAYER' || role === 'ALLY';
 
-            // Update Body Classes
-            document.body.className = `${theme.bodyClass} antialiased selection:bg-lavender-200 selection:text-lavender-600 min-h-screen flex flex-col`;
+            // Ground shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.65)';
+            ctx.beginPath();
+            ctx.ellipse(x + w / 2, GROUND_Y + 3, w * 0.65, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
 
-            // Toggle Ambient Background Blobs
-            const ambientBg = document.getElementById('ambient-bg');
-            ambientBg.style.display = theme.showBlobs ? 'block' : 'none';
+            // Flash white when gangster takes damage
+            const bodyFill = char.hitFlash > 0 ? '#ffffff' : (isPolice ? '#141414' : '#1c0808');
+            const strokeColor = isPolice ? '#ffffff' : '#dc2626';
 
-            // Update Top Switcher Active State
-            document.querySelectorAll('.theme-btn').forEach(btn => {
-                btn.className = 'theme-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-lavender-100';
+            // Legs
+            if (!isCrouching) {
+                ctx.fillStyle = '#090909';
+                ctx.fillRect(x + 5, y + h - 24, 9, 24);
+                ctx.fillRect(x + w - 14, y + h - 24, 9, 24);
+            }
+
+            // Torso
+            ctx.fillStyle = bodyFill;
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 2;
+            const torsoY = isCrouching ? y + 14 : y + 20;
+            const torsoH = isCrouching ? h - 14 : h - 42;
+            ctx.beginPath();
+            ctx.roundRect(x + 3, torsoY, w - 6, torsoH, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // Tactical vest / Gang stripe
+            ctx.fillStyle = isPolice ? '#dc2626' : '#991b1b';
+            ctx.fillRect(x + 6, torsoY + 6, w - 12, 8);
+
+            // Head
+            const headR = 11;
+            const headX = x + w / 2;
+            const headY = isCrouching ? y + 9 : y + 11;
+            ctx.fillStyle = '#0f0f0f';
+            ctx.beginPath();
+            ctx.arc(headX, headY, headR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            // Police Cap or Gangster Red Bandana
+            if (isPolice) {
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(headX - 11, headY - 12, 22, 6);
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(headX - 3, headY - 11, 6, 4);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(headX - 2, headY - 3, 9, 3);
+            } else {
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(headX - 11, headY - 5, 22, 5);
+                ctx.fillStyle = '#ff2222';
+                ctx.fillRect(headX - 8, headY - 2, 6, 3);
+            }
+
+            // Weapon
+            if (!isCrouching) {
+                const gunY = torsoY + 8;
+                ctx.fillStyle = isPolice ? '#e5e5e5' : '#ef4444';
+                if (isPolice) {
+                    ctx.fillRect(x + w - 4, gunY, 18, 5);
+                    ctx.fillRect(x + w - 2, gunY + 4, 5, 6);
+                    if (char.muzzleFlash > 0) {
+                        ctx.fillStyle = '#ff3b3b';
+                        ctx.beginPath();
+                        ctx.arc(x + w + 18, gunY + 2, 8, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                } else {
+                    ctx.fillRect(x - 14, gunY, 18, 5);
+                    ctx.fillRect(x - 3, gunY + 4, 5, 6);
+                    if (char.muzzleFlash > 0) {
+                        ctx.fillStyle = '#ff3b3b';
+                        ctx.beginPath();
+                        ctx.arc(x - 18, gunY + 2, 8, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            // Gangster multi-HP bar on higher levels
+            if (!isPolice && char.maxHp > 1) {
+                const barW = 34;
+                const hpRatio = Math.max(0, char.hp / char.maxHp);
+                ctx.fillStyle = '#171717';
+                ctx.fillRect(x, y - 13, barW, 5);
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(x, y - 13, barW * hpRatio, 5);
+            }
+
+            // Role Tag above Player / Coworkers
+            if (role === 'PLAYER') {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(char.isHiding ? 'HIDING' : 'YOU', x + w / 2, y - 10);
+            } else if (role === 'ALLY') {
+                ctx.fillStyle = '#a3a3a3';
+                ctx.font = 'bold 9px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(char.name, x + w / 2, y - 10);
+            }
+        }
+
+        function drawFloatingCanister(c) {
+            const cx = c.x + c.width / 2;
+            const cy = c.y + c.height / 2;
+
+            // Subtle hover propulsion glow beneath canister
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.25)';
+            ctx.beginPath();
+            ctx.ellipse(cx, c.y + c.height + 6, 12, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Red explosive canister body
+            ctx.fillStyle = '#991b1b';
+            ctx.strokeStyle = '#ff4444';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(c.x, c.y, c.width, c.height, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // Hazard stripes
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(c.x + 3, c.y + 8, c.width - 6, 4);
+            ctx.fillRect(c.x + 3, c.y + c.height - 12, c.width - 6, 4);
+
+            // Blinking warning beacon on top
+            const beaconAlpha = 0.5 + 0.5 * Math.sin(c.pulse * 2);
+            ctx.fillStyle = `rgba(255, 60, 60, ${beaconAlpha})`;
+            ctx.beginPath();
+            ctx.arc(cx, c.y - 3, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function draw() {
+            ctx.save();
+            if (screenShake > 0) {
+                const dx = (Math.random() - 0.5) * screenShake;
+                const dy = (Math.random() - 0.5) * screenShake;
+                ctx.translate(dx, dy);
+            }
+
+            // 1. Night Sky Background (Black & Deep Crimson Gradient)
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+            skyGrad.addColorStop(0, '#030303');
+            skyGrad.addColorStop(0.65, '#140404');
+            skyGrad.addColorStop(1, '#260707');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, GAME_WIDTH, GROUND_Y);
+
+            // Red Moon
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.16)';
+            ctx.beginPath();
+            ctx.arc(780, 105, 58, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(780, 105, 34, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 2. City Skyline Silhouettes
+            skyline.forEach((b, idx) => {
+                ctx.fillStyle = '#090909';
+                ctx.fillRect(b.x, GROUND_Y - b.h, b.w, b.h);
+                ctx.strokeStyle = '#1f0909';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(b.x, GROUND_Y - b.h, b.w, b.h);
+
+                ctx.fillStyle = idx % 2 === 0 ? 'rgba(220, 38, 38, 0.25)' : 'rgba(255, 255, 255, 0.08)';
+                for (let wy = GROUND_Y - b.h + 18; wy < GROUND_Y - 30; wy += 28) {
+                    for (let wx = b.x + 14; wx < b.x + b.w - 18; wx += 24) {
+                        ctx.fillRect(wx, wy, 8, 12);
+                    }
+                }
             });
-            const activeBtn = document.getElementById(`btn-theme-${themeKey}`);
-            if (activeBtn) {
-                activeBtn.className = 'theme-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-lavender-500 text-white shadow-xs';
+
+            // 3. Streetlamps
+            [140, 480, 820].forEach((lx) => {
+                ctx.fillStyle = '#171717';
+                ctx.fillRect(lx, GROUND_Y - 175, 5, 175);
+                ctx.fillRect(lx - 10, GROUND_Y - 175, 25, 4);
+
+                const glow = ctx.createRadialGradient(lx + 2, GROUND_Y - 170, 4, lx + 2, GROUND_Y - 110, 120);
+                glow.addColorStop(0, 'rgba(220, 38, 38, 0.28)');
+                glow.addColorStop(1, 'rgba(220, 38, 38, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(lx + 2, GROUND_Y - 110, 120, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 4. Street Asphalt & Road Markings
+            ctx.fillStyle = '#070707';
+            ctx.fillRect(0, GROUND_Y, GAME_WIDTH, GAME_HEIGHT - GROUND_Y);
+
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(0, GROUND_Y, GAME_WIDTH, 3);
+
+            ctx.fillStyle = '#262626';
+            for (let rx = 20; rx < GAME_WIDTH; rx += 75) {
+                ctx.fillRect(rx, GROUND_Y + 36, 42, 5);
             }
 
-            // Render Header
-            document.getElementById('portfolio-header').innerHTML = theme.headerHTML;
+            // Center street divider line
+            ctx.strokeStyle = 'rgba(220, 38, 38, 0.25)';
+            ctx.setLineDash([8, 8]);
+            ctx.beginPath();
+            ctx.moveTo(475, GROUND_Y - 140);
+            ctx.lineTo(475, GROUND_Y);
+            ctx.stroke();
+            ctx.setLineDash([]);
 
-            // Re-render Filters & Cards to match new theme
-            renderFilters();
-            renderProjects();
-        }
+            // 5. Police Cover Barricades
+            barricades.forEach((b) => {
+                ctx.fillStyle = '#121212';
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(b.x, b.y, b.width, b.height, 4);
+                ctx.fill();
+                ctx.stroke();
 
-        function setCategory(categoryId) {
-            currentCategory = categoryId;
-            renderFilters();
-            renderProjects();
-        }
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(b.x + 4, b.y + 10, b.width - 8, 6);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(b.x + 4, b.y + 24, b.width - 8, 4);
+            });
 
-        function renderFilters() {
-            const theme = themes[currentTheme];
-            const container = document.getElementById('filter-container');
-            container.className = `flex flex-wrap items-center gap-2 sm:gap-3 ${theme.filterAlign}`;
+            // 6. Floating Explosive Canisters
+            floatingCanisters.forEach(drawFloatingCanister);
 
-            container.innerHTML = categories.map(cat => {
-                const isActive = currentCategory === cat.id;
-                const btnClasses = theme.getFilterBtnClass(isActive);
-                return `
-                    <button onclick="setCategory('${cat.id}')" 
-                            class="px-4 sm:px-5 py-2.5 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-2 cursor-pointer ${btnClasses}">
-                        <i class="ph-bold ${cat.icon}"></i>
-                        <span>${cat.label}</span>
-                    </button>
-                `;
-            }).join('');
-        }
+            // 7. Draw Squad Coworkers & Lead Player
+            allies.forEach((ally) => {
+                if (ally.hp > 0) drawCharacter(ally, 'ALLY');
+            });
+            drawCharacter(player, 'PLAYER');
 
-        function renderProjects() {
-            const theme = themes[currentTheme];
-            const grid = document.getElementById('projects-grid');
+            // 8. Draw Gangsters
+            enemies.forEach((enemy) => {
+                drawCharacter(enemy, 'GANG');
+            });
 
-            const filtered = currentCategory === 'all'
-                ? projects
-                : projects.filter(p => p.category === currentCategory);
+            // 9. Draw Bullets
+            bullets.forEach((b) => {
+                ctx.fillStyle = b.team === 'POLICE' ? '#ffffff' : '#ff2a2a';
+                ctx.shadowColor = b.team === 'POLICE' ? '#ffffff' : '#dc2626';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.roundRect(b.x, b.y, b.width, b.height, 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
 
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full text-center py-12 bg-white/80 rounded-3xl border border-lavender-100">
-                        <p class="text-slate-500 font-medium">No projects in this category yet—check back soon!</p>
-                    </div>
-                `;
-                return;
+            // 10. Draw Particles & Floating Text
+            particles.forEach((p) => {
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = Math.max(0, p.life / 30);
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+            });
+            ctx.globalAlpha = 1;
+
+            floatingTexts.forEach((ft) => {
+                ctx.fillStyle = ft.color;
+                ctx.font = 'bold 13px Chakra Petch, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.globalAlpha = Math.max(0, ft.life / 38);
+                ctx.fillText(ft.text, ft.x, ft.y);
+            });
+            ctx.globalAlpha = 1;
+
+            // Level Start Banner Announcement
+            if (levelBannerTimer > 0 && gameState === 'PLAYING') {
+                const alpha = Math.min(1, levelBannerTimer / 30);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+                ctx.fillRect(GAME_WIDTH / 2 - 150, 58, 300, 44);
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(GAME_WIDTH / 2 - 150, 58, 300, 44);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 20px Chakra Petch, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`LEVEL ${currentLevel} // ENGAGE`, GAME_WIDTH / 2, 86);
+                ctx.restore();
             }
 
-            grid.innerHTML = filtered.map(project => theme.renderCard(project)).join('');
+            ctx.restore();
         }
 
-        // Initialize on Page Load
-        window.addEventListener('DOMContentLoaded', () => {
-            setTheme('botanical');
-        });
+        // =========================================================================
+        // 10. MAIN ANIMATION LOOP
+        // =========================================================================
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = function () {
+            updateHUD();
+            gameLoop();
+        };
     </script>
 </body>
 </html>

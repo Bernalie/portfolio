@@ -1,534 +1,636 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="https://tbaria.com/projects/persist.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bernalie's CS Portfolio</title>
-    <!-- Tailwind CSS for clean, responsive styling -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Plus Jakarta Sans & Fira Code for a clean, modern CS aesthetic -->
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Phosphor Icons for crisp, clean UI icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        mono: ['"Fira Code"', 'monospace'],
-                    },
-                    colors: {
-                        lavender: {
-                            50: '#FAF8FF',
-                            100: '#F3EEFF',
-                            200: '#E5DBFF',
-                            300: '#D0BFFF',
-                            400: '#B197FC',
-                            500: '#9775FA',
-                            600: '#7950F2',
-                        },
-                        botanical: {
-                            50: '#F2FBF5',
-                            100: '#E1F7E8',
-                            200: '#C3EED1',
-                            300: '#94DFB0',
-                            400: '#5CC988',
-                            500: '#37B26C',
-                            600: '#279155',
-                        }
-                    }
-                }
+    <title>Mass for everyone</title>
+    <style>
+        /* Use a friendly, handwritten-style font that works on all computers */
+        body {
+            font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", cursive, sans-serif;
+            /* Christmas dark green background */
+            background-color: #0b3b24;
+            background-image: radial-gradient(#145c39 2px, transparent 2px);
+            background-size: 30px 30px;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Main Header Styling */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #ff4d4d; /* Festive Christmas Red */
+            text-shadow: 0 0 10px rgba(255, 77, 77, 0.8), 2px 2px 0px #ffffff;
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+        }
+
+        .welcome-msg {
+            color: #ffd700; /* Gold text */
+            font-size: 1.4rem;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
+            margin-top: 0;
+        }
+
+        /* Input Area - Styled like an Index Card */
+        .input-card {
+            background-color: #fffdf7; /* Off-white index card paper */
+            /* Blue horizontal lines and a red top line like a real index card */
+            background-image: 
+                linear-gradient(to bottom, transparent 29px, #a8d1ff 30px);
+            background-size: 100% 30px;
+            border-top: 4px solid #ff4d4d;
+            border-radius: 12px;
+            padding: 20px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            display: flex;
+            gap: 10px;
+            box-sizing: border-box;
+            margin-bottom: 30px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            font-family: inherit;
+            font-size: 1.2rem;
+            border: none;
+            background: transparent;
+            color: #1a1a1a;
+            outline: none;
+            padding: 5px;
+        }
+
+        input[type="text"]::placeholder {
+            color: #888888;
+        }
+
+        /* Festive Add Button */
+        button {
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background-color: #d42426; /* Christmas Red */
+            color: white;
+            border: 2px solid #ffd700; /* Gold border */
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(212, 36, 38, 0.6);
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #b01c1e;
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Secondary button for clearing saved notes */
+        .clear-btn {
+            background-color: #145c39; /* Christmas Green */
+            font-size: 0.95rem;
+            padding: 10px 14px;
+        }
+
+        .clear-btn:hover {
+            background-color: #0e4228;
+        }
+
+        /* User Account Bar (Sign Up, Log In, Log Out) */
+        .auth-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background-color: rgba(255, 253, 247, 0.12);
+            border: 2px solid #ffd700;
+            border-radius: 12px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+        }
+
+        .auth-bar input {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 2px solid #ffd700;
+            background-color: #fffdf7;
+            color: #1a1a1a;
+            outline: none;
+        }
+
+        .auth-user-input {
+            width: 130px;
+        }
+
+        .auth-pin-input {
+            width: 85px;
+            text-align: center;
+        }
+
+        .auth-btn {
+            font-size: 0.95rem;
+            padding: 8px 14px;
+        }
+
+        .login-btn {
+            background-color: #145c39;
+        }
+
+        .login-btn:hover {
+            background-color: #0e4228;
+        }
+
+        .auth-status {
+            width: 100%;
+            text-align: center;
+            font-size: 0.95rem;
+            color: #ffd700;
+            margin-top: 2px;
+        }
+
+        /* Notes Container - Full screen area so bells can float anywhere */
+        .notes-line {
+            position: relative;
+            width: 100%;
+            min-height: 60vh;
+            max-width: 1200px;
+            margin-top: 10px;
+        }
+
+        /* Individual Note - Shaped and acting like a Christmas Bell */
+        .note-panel {
+            position: absolute;
+            /* Golden bell gradient */
+            background: linear-gradient(135deg, #fff3b0 0%, #ffd700 50%, #e6ac00 100%);
+            color: #4a1c00;
+            width: 200px;
+            min-height: 165px;
+            padding: 35px 20px 30px 20px;
+            
+            /* Bell silhouette using rounded corners */
+            border-radius: 110px 110px 25px 25px;
+            border: 3px solid #d42426; /* Festive red trim */
+            
+            font-size: 1.15rem;
+            font-weight: bold;
+            line-height: 1.4;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-wrap: break-word;
+            box-sizing: border-box;
+
+            /* Christmas Glowing Panel Effect */
+            box-shadow: 
+                0 0 20px rgba(255, 215, 0, 0.8),
+                0 0 30px rgba(212, 36, 38, 0.5);
+            
+            /* Swing from the top center like a real hanging bell */
+            transform-origin: top center;
+            
+            /* Fly in first, then float and swing gently forever */
+            animation: flyIn 0.8s ease-out, bellFloatAndSwing 4s ease-in-out 0.8s infinite;
+        }
+
+        /* Top loop of the bell */
+        .note-panel::before {
+            content: "";
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 14px;
+            border: 4px solid #ffd700;
+            border-radius: 50% 50% 0 0;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+
+        /* Clapper (the little ball at the bottom of the bell) */
+        .note-panel::after {
+            content: "";
+            position: absolute;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 24px;
+            background-color: #d42426; /* Christmas Red clapper */
+            border: 2px solid #ffd700;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+
+        /* Ring faster when you hover or tap the bell! */
+        .note-panel:hover {
+            animation: bellRingFast 0.4s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        /* Fly in from random starting coordinates (--startX, --startY) */
+        @keyframes flyIn {
+            0% { 
+                transform: translate(var(--startX, 0px), var(--startY, 0px)) scale(0.5); 
+                opacity: 0; 
+            }
+            100% { 
+                transform: translate(0px, 0px) scale(1); 
+                opacity: 1; 
             }
         }
-    </script>
 
-    <style>
-        /* Smooth transitions between theme switches and filter states */
-        body {
-            transition: background-color 0.4s ease, color 0.4s ease;
-        }
-        
-        .card-transition {
-            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        /* Gentle bell floating up/down and swinging animation */
+        @keyframes bellFloatAndSwing {
+            0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+            25% { transform: translate(12px, -18px) rotate(6deg); }
+            50% { transform: translate(-8px, -25px) rotate(0deg); }
+            75% { transform: translate(-12px, -12px) rotate(-6deg); }
         }
 
-        /* Subtle organic floating background shapes */
-        @keyframes floatSlow {
-            0%, 100% { transform: translate(0, 0) rotate(0deg); }
-            50% { transform: translate(15px, -15px) rotate(3deg); }
-        }
-        .animate-float-slow {
-            animation: floatSlow 12s ease-in-out infinite;
-        }
-
-        /* Custom scrollbar for a polished feel */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #FAF8FF;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #D0BFFF;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #9775FA;
+        /* Fast ringing animation when hovered */
+        @keyframes bellRingFast {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(12deg); }
+            75% { transform: rotate(-12deg); }
         }
     </style>
 </head>
-<body class="bg-white text-slate-800 antialiased selection:bg-lavender-200 selection:text-lavender-600 min-h-screen flex flex-col">
+<body>
 
-    <!-- =====================================================================
-         SAMPLE PICKER BAR (Top Control Panel to switch between 4 Designs)
-         Once you pick your favorite, we can remove this bar!
-         ===================================================================== -->
-    <div class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-lavender-200 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600">
-                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-botanical-100 text-botanical-600">
-                    <i class="ph-bold ph-sparkle"></i>
-                </span>
-                <span>Portfolio Style Switcher:</span>
-            </div>
-            
-            <!-- 4 Sample Selector Buttons -->
-            <div class="flex flex-wrap justify-center gap-1.5 sm:gap-2" id="style-switcher">
-                <button onclick="setTheme('botanical')" id="btn-theme-botanical" class="theme-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer">
-                    1. Botanical Breeze
-                </button>
-                <button onclick="setTheme('bento')" id="btn-theme-bento" class="theme-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer">
-                    2. Lavender Bento
-                </button>
-                <button onclick="setTheme('studio')" id="btn-theme-studio" class="theme-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer">
-                    3. Crisp Studio
-                </button>
-                <button onclick="setTheme('glass')" id="btn-theme-glass" class="theme-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer">
-                    4. Soft Glass
-                </button>
-            </div>
+    <!-- App Title and Welcome Message -->
+    <header>
+        <h1>🎄 Mass for everyone 🎄</h1>
+        <p class="welcome-msg">Welcome to December</p>
+    </header>
+
+    <!-- User Account Section (Sign Up, Log In, Log Out) -->
+    <div class="auth-bar" id="authBar">
+        <div id="loggedOutControls" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;">
+            <input type="text" id="usernameInput" class="auth-user-input" placeholder="Username" autocomplete="off">
+            <input type="password" id="pinInput" class="auth-pin-input" placeholder="4-digit PIN" maxlength="4" inputmode="numeric">
+            <button id="signupBtn" class="auth-btn">Sign Up</button>
+            <button id="loginBtn" class="auth-btn login-btn">Log In</button>
         </div>
+
+        <div id="loggedInControls" style="display: none; gap: 12px; justify-content: center; align-items: center;">
+            <span id="welcomeUserText" style="color: #ffd700; font-weight: bold; font-size: 1.1rem;"></span>
+            <button id="logoutBtn" class="auth-btn">Log Out</button>
+        </div>
+
+        <div class="auth-status" id="authMessage">Log in or sign up to save your own bells!</div>
     </div>
 
-    <!-- Decorative Ambient Background Blobs (Toggled/Styled dynamically by theme) -->
-    <div id="ambient-bg" class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-        <div class="absolute -top-24 -left-24 w-96 h-96 bg-lavender-200/40 rounded-full blur-3xl animate-float-slow"></div>
-        <div class="absolute top-1/3 -right-24 w-96 h-96 bg-botanical-200/40 rounded-full blur-3xl animate-float-slow" style="animation-delay: -4s;"></div>
-        <div class="absolute -bottom-24 left-1/3 w-96 h-96 bg-lavender-100/50 rounded-full blur-3xl animate-float-slow" style="animation-delay: -8s;"></div>
+    <!-- Index Card Input Box -->
+    <div class="input-card">
+        <input type="text" id="noteInput" placeholder="Write a festive note..." autocomplete="off">
+        <button id="addBtn">Add</button>
+        <button id="clearBtn" class="clear-btn" title="Erase all saved bells">Clear All</button>
     </div>
 
-    <!-- =====================================================================
-         MAIN PORTFOLIO CONTAINER
-         ===================================================================== -->
-    <main id="portfolio-wrapper" class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-        
-        <!-- HEADER SECTION -->
-        <header id="portfolio-header" class="mb-10 sm:mb-14 transition-all duration-300">
-            <!-- Dynamically populated based on selected theme sample -->
-        </header>
+    <!-- Container where notes appear in a line -->
+    <div class="notes-line" id="notesContainer"></div>
 
-        <!-- CATEGORY FILTER BUTTONS -->
-        <section aria-label="Project Categories" class="mb-8 sm:mb-10">
-            <div id="filter-container" class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <!-- Filter buttons injected by JS -->
-            </div>
-        </section>
-
-        <!-- PROJECT GALLERY GRID -->
-        <section aria-label="Projects">
-            <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                <!-- Project cards injected by JS -->
-            </div>
-        </section>
-
-    </main>
-
-    <!-- SIMPLE FOOTER -->
-    <footer class="border-t border-slate-100 bg-white/60 backdrop-blur-sm py-8 mt-12">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-            <p class="font-medium text-slate-600">Bernalie's CS Portfolio</p>
-            <p class="text-xs text-slate-400">Built for simulations, websites, games &amp; creative code</p>
-        </div>
-    </footer>
-
-    <!-- =====================================================================
-         PORTFOLIO LOGIC & DATA
-         ===================================================================== -->
     <script>
-        // 1. PROJECT DATA
-        // Your first simulation is active at root: "sim1.html"
-        // Placeholder slots are included so you can see how the grid and filters work!
-        const projects = [
-            {
-                id: 'sim-1',
-                title: 'Simulation 01',
-                category: 'sims',
-                categoryLabel: 'Simulation',
-                url: 'sim1.html',
-                isPlaceholder: false,
-                description: 'My very first interactive computer science simulation built from scratch.',
-                tags: ['HTML5', 'JavaScript', 'Simulation'],
-                icon: 'ph-atom',
-                accent: 'lavender'
-            },
-            {
-                id: 'data-project',
-                title: 'Data Project',
-                category: 'other',
-                categoryLabel: 'Other',
-                url: 'data.html',
-                isPlaceholder: false,
-                description: 'Interactive data project and visualization built from scratch.',
-                tags: ['HTML5', 'Data', 'JavaScript'],
-                icon: 'ph-chart-bar',
-                accent: 'botanical'
-            },
-            {
-                id: 'site-placeholder',
-                title: 'Upcoming Website',
-                category: 'sites',
-                categoryLabel: 'Website',
-                url: '#',
-                isPlaceholder: true,
-                description: 'Space reserved for my next clean and bright web design project.',
-                tags: ['Web Design', 'Coming Soon'],
-                icon: 'ph-globe-hemisphere-west',
-                accent: 'botanical'
-            },
-            {
-                id: 'game-placeholder',
-                title: 'Upcoming Game',
-                category: 'games',
-                categoryLabel: 'Game',
-                url: '#',
-                isPlaceholder: true,
-                description: 'Space reserved for a fun interactive browser game.',
-                tags: ['Game Dev', 'Coming Soon'],
-                icon: 'ph-game-controller',
-                accent: 'lavender'
-            },
-            {
-                id: 'other-placeholder',
-                title: 'Experimental Code',
-                category: 'other',
-                categoryLabel: 'Other',
-                url: '#',
-                isPlaceholder: true,
-                description: 'Creative coding experiments, algorithms, and handy mini-apps.',
-                tags: ['CS Lab', 'Coming Soon'],
-                icon: 'ph-code-block',
-                accent: 'botanical'
+        // Grab the elements from the page
+        const noteInput = document.getElementById('noteInput');
+        const addBtn = document.getElementById('addBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const notesContainer = document.getElementById('notesContainer');
+
+        // Account elements
+        const usernameInput = document.getElementById('usernameInput');
+        const pinInput = document.getElementById('pinInput');
+        const signupBtn = document.getElementById('signupBtn');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const loggedOutControls = document.getElementById('loggedOutControls');
+        const loggedInControls = document.getElementById('loggedInControls');
+        const welcomeUserText = document.getElementById('welcomeUserText');
+        const authMessage = document.getElementById('authMessage');
+
+        // Base key names used to save accounts and notes in the browser
+        const USERS_DB_KEY = 'mass_for_everyone_users';
+        const CURRENT_USER_KEY = 'mass_for_everyone_active_user';
+        let currentUser = null;
+        let savedBells = [];
+
+        // Get the unique storage key for whoever is logged in
+        function getUserNotesKey() {
+            if (currentUser) {
+                return 'mass_for_everyone_bells_' + currentUser.toLowerCase();
             }
-        ];
-
-        // 2. CATEGORIES CONFIGURATION
-        const categories = [
-            { id: 'all', label: 'All', icon: 'ph-squares-four' },
-            { id: 'sims', label: 'Sims', icon: 'ph-atom' },
-            { id: 'sites', label: 'Sites', icon: 'ph-browser' },
-            { id: 'games', label: 'Games', icon: 'ph-game-controller' },
-            { id: 'other', label: 'Other', icon: 'ph-sparkle' }
-        ];
-
-        // Current Application State
-        let currentTheme = 'botanical'; // 'botanical' | 'bento' | 'studio' | 'glass'
-        let currentCategory = 'all';
-
-        // 3. THEME DEFINITIONS (4 Distinct Samples in Light Purple, Green & White)
-        const themes = {
-            botanical: {
-                name: 'Botanical Breeze',
-                bodyClass: 'bg-gradient-to-br from-white via-botanical-50/60 to-lavender-50/70 text-slate-800',
-                showBlobs: true,
-                headerHTML: `
-                    <div class="text-center max-w-2xl mx-auto">
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-botanical-100/80 text-botanical-600 text-xs font-bold tracking-wide uppercase mb-5 shadow-xs">
-                            <span class="w-2 h-2 rounded-full bg-botanical-500 animate-pulse"></span>
-                            Computer Science &amp; Creative Code
-                        </div>
-                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 mb-4">
-                            Bernalie's <span class="text-transparent bg-clip-text bg-gradient-to-r from-lavender-600 to-botanical-500">CS Portfolio</span>
-                        </h1>
-                        <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
-                            Welcome to my digital garden of interactive simulations, bright websites, browser games, and coding experiments.
-                        </p>
-                    </div>
-                `,
-                filterAlign: 'justify-center',
-                getFilterBtnClass: (isActive) => isActive
-                    ? 'bg-botanical-500 text-white shadow-md shadow-botanical-500/25 scale-105'
-                    : 'bg-white/90 text-slate-600 hover:bg-lavender-100 hover:text-lavender-600 border border-slate-200/80',
-                renderCard: (project) => `
-                    <a href="${project.url}" target="_blank" rel="noopener noreferrer" 
-                       class="group card-transition block bg-white rounded-3xl p-6 sm:p-7 border border-botanical-100 shadow-sm hover:shadow-xl hover:shadow-lavender-200/40 hover:-translate-y-1.5 flex flex-col justify-between h-full relative overflow-hidden">
-                        <!-- Top Soft Gradient Accent -->
-                        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r ${project.accent === 'lavender' ? 'from-lavender-400 to-lavender-200' : 'from-botanical-400 to-botanical-200'}"></div>
-                        
-                        <div>
-                            <div class="flex items-center justify-between mb-5">
-                                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-transform group-hover:scale-110 ${project.accent === 'lavender' ? 'bg-lavender-100 text-lavender-600' : 'bg-botanical-100 text-botanical-600'}">
-                                    <i class="ph-duotone ${project.icon}"></i>
-                                </div>
-                                <span class="px-3 py-1 rounded-full text-xs font-bold ${project.accent === 'lavender' ? 'bg-lavender-50 text-lavender-600' : 'bg-botanical-50 text-botanical-600'}">
-                                    ${project.categoryLabel}
-                                </span>
-                            </div>
-                            
-                            <h3 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-lavender-600 transition-colors flex items-center gap-2">
-                                ${project.title}
-                                ${project.isPlaceholder ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">Slot</span>' : ''}
-                            </h3>
-                            <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                                ${project.description}
-                            </p>
-                        </div>
-
-                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-                            <div class="flex flex-wrap gap-1.5">
-                                ${project.tags.map(tag => `<span class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-slate-50 text-slate-500">${tag}</span>`).join('')}
-                            </div>
-                            <span class="inline-flex items-center gap-1 text-sm font-bold text-botanical-600 group-hover:translate-x-1 transition-transform">
-                                Open <i class="ph-bold ph-arrow-up-right"></i>
-                            </span>
-                        </div>
-                    </a>
-                `
-            },
-
-            bento: {
-                name: 'Lavender Bento',
-                bodyClass: 'bg-lavender-50/70 text-slate-800',
-                showBlobs: false,
-                headerHTML: `
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-                        <div class="lg:col-span-2 bg-white rounded-3xl p-7 sm:p-10 border border-lavender-200/80 shadow-xs flex flex-col justify-center">
-                            <span class="inline-block w-fit px-3 py-1 rounded-xl bg-lavender-100 text-lavender-600 text-xs font-bold mb-4">
-                                👋 Hello &amp; Welcome
-                            </span>
-                            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-3">
-                                Bernalie's CS Portfolio
-                            </h1>
-                            <p class="text-slate-600 text-base sm:text-lg max-w-xl">
-                                A clean collection of my simulations, websites, games, and coding projects. Click any card below to launch it in a new tab.
-                            </p>
-                        </div>
-                        <div class="bg-gradient-to-br from-lavender-400 to-botanical-400 rounded-3xl p-7 sm:p-8 text-white flex flex-col justify-between shadow-sm">
-                            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-2xl">
-                                <i class="ph-bold ph-rocket-launch"></i>
-                            </div>
-                            <div class="mt-6">
-                                <div class="text-3xl font-extrabold mb-1" id="bento-count">2 Active</div>
-                                <p class="text-white/90 text-sm font-medium">Featured: sim1.html &amp; data.html</p>
-                            </div>
-                        </div>
-                    </div>
-                `,
-                filterAlign: 'justify-start',
-                getFilterBtnClass: (isActive) => isActive
-                    ? 'bg-lavender-500 text-white shadow-sm'
-                    : 'bg-white text-slate-700 hover:bg-botanical-100 hover:text-botanical-600 border border-lavender-200/70',
-                renderCard: (project) => `
-                    <a href="${project.url}" target="_blank" rel="noopener noreferrer" 
-                       class="group card-transition block bg-white rounded-3xl p-6 border-2 ${project.isPlaceholder ? 'border-dashed border-lavender-200 opacity-85 hover:opacity-100' : 'border-lavender-200 hover:border-botanical-400'} shadow-xs hover:shadow-md flex flex-col justify-between h-full">
-                        <div>
-                            <div class="flex items-center justify-between mb-4">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold ${project.accent === 'lavender' ? 'bg-lavender-100 text-lavender-600' : 'bg-botanical-100 text-botanical-600'}">
-                                    <i class="ph-bold ${project.icon}"></i>
-                                    ${project.categoryLabel}
-                                </span>
-                                <div class="w-8 h-8 rounded-full bg-slate-50 group-hover:bg-botanical-500 group-hover:text-white flex items-center justify-center text-slate-400 transition-colors">
-                                    <i class="ph-bold ph-arrow-up-right"></i>
-                                </div>
-                            </div>
-                            <h3 class="text-xl font-extrabold text-slate-900 mb-2">${project.title}</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed mb-5">${project.description}</p>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${project.tags.map(tag => `<span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-lavender-50 text-lavender-600">${tag}</span>`).join('')}
-                        </div>
-                    </a>
-                `
-            },
-
-            studio: {
-                name: 'Crisp Studio',
-                bodyClass: 'bg-white text-slate-900',
-                showBlobs: false,
-                headerHTML: `
-                    <div class="border-b-2 border-slate-100 pb-8 sm:pb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                        <div>
-                            <div class="flex items-center gap-2 font-mono text-xs font-medium text-botanical-600 mb-3">
-                                <span class="px-2 py-0.5 rounded bg-botanical-50 border border-botanical-200">~/bernalie/portfolio</span>
-                                <span>•</span>
-                                <span class="text-lavender-600">v1.0</span>
-                            </div>
-                            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
-                                Bernalie's CS Portfolio
-                            </h1>
-                        </div>
-                        <p class="text-slate-500 text-sm sm:text-base max-w-md">
-                            Minimalist index of simulations, websites, games, and software projects. All links open in a new tab.
-                        </p>
-                    </div>
-                `,
-                filterAlign: 'justify-start',
-                getFilterBtnClass: (isActive) => isActive
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-slate-50 text-slate-600 hover:bg-lavender-100 hover:text-lavender-600 border border-slate-200',
-                renderCard: (project) => `
-                    <a href="${project.url}" target="_blank" rel="noopener noreferrer" 
-                       class="group card-transition block bg-white rounded-2xl p-6 border border-slate-200 hover:border-lavender-400 hover:ring-4 hover:ring-lavender-100/60 flex flex-col justify-between h-full">
-                        <div>
-                            <div class="flex items-center justify-between font-mono text-xs mb-4">
-                                <span class="text-botanical-600 font-semibold uppercase tracking-wider">${project.categoryLabel}</span>
-                                <span class="text-slate-400 group-hover:text-lavender-600 transition-colors">${project.url}</span>
-                            </div>
-                            <h3 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-lavender-600 transition-colors">
-                                ${project.title}
-                            </h3>
-                            <p class="text-sm text-slate-600 leading-relaxed mb-6">
-                                ${project.description}
-                            </p>
-                        </div>
-                        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
-                            <div class="flex gap-2">
-                                ${project.tags.map(tag => `<span class="font-mono text-[11px] px-2 py-0.5 rounded bg-botanical-50 text-botanical-600">${tag}</span>`).join('')}
-                            </div>
-                            <span class="text-xs font-bold text-slate-900 group-hover:text-lavender-600 flex items-center gap-1">
-                                Launch <i class="ph-bold ph-arrow-up-right"></i>
-                            </span>
-                        </div>
-                    </a>
-                `
-            },
-
-            glass: {
-                name: 'Soft Glass',
-                bodyClass: 'bg-gradient-to-tr from-lavender-100 via-white to-botanical-100 text-slate-800',
-                showBlobs: true,
-                headerHTML: `
-                    <div class="bg-white/65 backdrop-blur-xl border border-white rounded-3xl p-8 sm:p-12 shadow-lg shadow-lavender-200/30 text-center max-w-3xl mx-auto">
-                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-lavender-200 text-lavender-600 text-xs font-bold mb-4 shadow-2xs">
-                            <i class="ph-fill ph-sparkle text-botanical-500"></i>
-                            Interactive Project Showcase
-                        </div>
-                        <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 mb-4 tracking-tight">
-                            Bernalie's CS Portfolio
-                        </h1>
-                        <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto">
-                            Explore my creative computer science work—filter by simulations, websites, games, and more.
-                        </p>
-                    </div>
-                `,
-                filterAlign: 'justify-center',
-                getFilterBtnClass: (isActive) => isActive
-                    ? 'bg-gradient-to-r from-lavender-500 to-botanical-500 text-white shadow-md'
-                    : 'bg-white/70 backdrop-blur-md text-slate-700 hover:bg-white border border-white shadow-2xs',
-                renderCard: (project) => `
-                    <a href="${project.url}" target="_blank" rel="noopener noreferrer" 
-                       class="group card-transition block bg-white/70 backdrop-blur-lg rounded-3xl p-6 sm:p-7 border border-white shadow-md shadow-lavender-200/20 hover:bg-white/95 hover:-translate-y-1.5 flex flex-col justify-between h-full">
-                        <div>
-                            <div class="flex items-center justify-between mb-5">
-                                <span class="px-3.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-lavender-100 to-botanical-100 text-slate-700">
-                                    ${project.categoryLabel}
-                                </span>
-                                <div class="w-10 h-10 rounded-2xl bg-white shadow-xs flex items-center justify-center text-xl text-lavender-600 group-hover:bg-botanical-500 group-hover:text-white transition-colors">
-                                    <i class="ph-bold ${project.icon}"></i>
-                                </div>
-                            </div>
-                            <h3 class="text-xl font-extrabold text-slate-900 mb-2">${project.title}</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed mb-6">${project.description}</p>
-                        </div>
-                        <div class="flex items-center justify-between pt-3 border-t border-white/80">
-                            <span class="text-xs font-semibold text-slate-500">${project.tags.join(' • ')}</span>
-                            <span class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full bg-botanical-100 text-botanical-600 group-hover:bg-botanical-500 group-hover:text-white transition-colors">
-                                View <i class="ph-bold ph-arrow-up-right"></i>
-                            </span>
-                        </div>
-                    </a>
-                `
-            }
-        };
-
-        // 4. RENDER FUNCTIONS
-        function setTheme(themeKey) {
-            currentTheme = themeKey;
-            const theme = themes[themeKey];
-
-            // Update Body Classes
-            document.body.className = `${theme.bodyClass} antialiased selection:bg-lavender-200 selection:text-lavender-600 min-h-screen flex flex-col`;
-
-            // Toggle Ambient Background Blobs
-            const ambientBg = document.getElementById('ambient-bg');
-            ambientBg.style.display = theme.showBlobs ? 'block' : 'none';
-
-            // Update Top Switcher Active State
-            document.querySelectorAll('.theme-btn').forEach(btn => {
-                btn.className = 'theme-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-lavender-100';
-            });
-            const activeBtn = document.getElementById(`btn-theme-${themeKey}`);
-            if (activeBtn) {
-                activeBtn.className = 'theme-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-lavender-500 text-white shadow-xs';
-            }
-
-            // Render Header
-            document.getElementById('portfolio-header').innerHTML = theme.headerHTML;
-
-            // Re-render Filters & Cards to match new theme
-            renderFilters();
-            renderProjects();
+            return 'mass_for_everyone_bells_guest';
         }
 
-        function setCategory(categoryId) {
-            currentCategory = categoryId;
-            renderFilters();
-            renderProjects();
+        // Load saved user accounts (username -> 4-digit PIN)
+        function getUsersDatabase() {
+            try {
+                const raw = localStorage.getItem(USERS_DB_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
         }
 
-        function renderFilters() {
-            const theme = themes[currentTheme];
-            const container = document.getElementById('filter-container');
-            container.className = `flex flex-wrap items-center gap-2 sm:gap-3 ${theme.filterAlign}`;
-
-            container.innerHTML = categories.map(cat => {
-                const isActive = currentCategory === cat.id;
-                const btnClasses = theme.getFilterBtnClass(isActive);
-                return `
-                    <button onclick="setCategory('${cat.id}')" 
-                            class="px-4 sm:px-5 py-2.5 rounded-full text-sm font-bold transition-all duration-200 flex items-center gap-2 cursor-pointer ${btnClasses}">
-                        <i class="ph-bold ${cat.icon}"></i>
-                        <span>${cat.label}</span>
-                    </button>
-                `;
-            }).join('');
+        // Save user accounts back to localStorage
+        function saveUsersDatabase(users) {
+            try {
+                localStorage.setItem(USERS_DB_KEY, JSON.stringify(users));
+            } catch (e) {}
         }
 
-        function renderProjects() {
-            const theme = themes[currentTheme];
-            const grid = document.getElementById('projects-grid');
+        // Update the top account bar when someone logs in or out
+        function updateAuthUI() {
+            if (currentUser) {
+                loggedOutControls.style.display = 'none';
+                loggedInControls.style.display = 'flex';
+                welcomeUserText.textContent = '🎅 Signed in as: ' + currentUser;
+                authMessage.textContent = 'Your bells are saved to your account!';
+            } else {
+                loggedOutControls.style.display = 'flex';
+                loggedInControls.style.display = 'none';
+                welcomeUserText.textContent = '';
+                authMessage.textContent = 'Guest mode: Log in or sign up for your own private bell board!';
+            }
+        }
 
-            const filtered = currentCategory === 'all'
-                ? projects
-                : projects.filter(p => p.category === currentCategory);
+        // Sign Up button action
+        signupBtn.addEventListener('click', function() {
+            const username = usernameInput.value.trim();
+            const pin = pinInput.value.trim();
 
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full text-center py-12 bg-white/80 rounded-3xl border border-lavender-100">
-                        <p class="text-slate-500 font-medium">No projects in this category yet—check back soon!</p>
-                    </div>
-                `;
+            if (!username) {
+                authMessage.textContent = '⚠️ Please type a username first.';
+                return;
+            }
+            if (!/^\d{4}$/.test(pin)) {
+                authMessage.textContent = '⚠️ Your PIN must be 4 numbers (like 1234).';
                 return;
             }
 
-            grid.innerHTML = filtered.map(project => theme.renderCard(project)).join('');
+            const users = getUsersDatabase();
+            const lowerUser = username.toLowerCase();
+
+            if (users[lowerUser]) {
+                authMessage.textContent = '⚠️ That username is already taken! Try logging in.';
+                return;
+            }
+
+            // Save new user and log them in
+            users[lowerUser] = { displayName: username, pin: pin };
+            saveUsersDatabase(users);
+
+            currentUser = username;
+            try { localStorage.setItem(CURRENT_USER_KEY, currentUser); } catch (e) {}
+
+            usernameInput.value = '';
+            pinInput.value = '';
+            updateAuthUI();
+            loadSavedBells();
+        });
+
+        // Log In button action
+        loginBtn.addEventListener('click', function() {
+            const username = usernameInput.value.trim();
+            const pin = pinInput.value.trim();
+
+            if (!username || !pin) {
+                authMessage.textContent = '⚠️ Enter your username and 4-digit PIN.';
+                return;
+            }
+
+            const users = getUsersDatabase();
+            const lowerUser = username.toLowerCase();
+            const account = users[lowerUser];
+
+            if (!account) {
+                authMessage.textContent = '⚠️ Account not found. Click Sign Up to create one!';
+                return;
+            }
+            if (account.pin !== pin) {
+                authMessage.textContent = '⚠️ Wrong 4-digit PIN! Try again.';
+                return;
+            }
+
+            // Log in successful
+            currentUser = account.displayName;
+            try { localStorage.setItem(CURRENT_USER_KEY, currentUser); } catch (e) {}
+
+            usernameInput.value = '';
+            pinInput.value = '';
+            updateAuthUI();
+            loadSavedBells();
+        });
+
+        // Log Out button action
+        logoutBtn.addEventListener('click', function() {
+            currentUser = null;
+            try { localStorage.removeItem(CURRENT_USER_KEY); } catch (e) {}
+            updateAuthUI();
+            loadSavedBells();
+        });
+
+        // Helper function to draw a bell on the screen
+        function renderBell(bellData) {
+            const newNote = document.createElement('div');
+            newNote.className = 'note-panel';
+            newNote.textContent = bellData.symbol + " " + bellData.text;
+
+            newNote.style.left = bellData.left + 'px';
+            newNote.style.top = bellData.top + 'px';
+
+            // Pick a random direction to fly in from
+            const randomX = (Math.random() - 0.5) * 600;
+            const randomY = (Math.random() - 0.5) * 400;
+            newNote.style.setProperty('--startX', randomX + 'px');
+            newNote.style.setProperty('--startY', randomY + 'px');
+
+            // Give each bell a slightly different start time so they don't all move together
+            newNote.style.animationDelay = '0s, ' + (0.8 + Math.random() * 1.5) + 's';
+
+            // Add the bell to the screen
+            notesContainer.appendChild(newNote);
         }
 
-        // Initialize on Page Load
-        window.addEventListener('DOMContentLoaded', () => {
-            setTheme('botanical');
+        // Load any saved bells when the page opens or switches users
+        function loadSavedBells() {
+            notesContainer.innerHTML = '';
+            savedBells = [];
+            try {
+                const stored = localStorage.getItem(getUserNotesKey());
+                if (stored) {
+                    savedBells = JSON.parse(stored);
+                    const maxWidth = Math.max(260, (notesContainer.clientWidth || window.innerWidth - 60) - 240);
+                    let maxNeededTop = 400;
+
+                    savedBells.forEach(function(bell) {
+                        // Make sure saved bells are inside the visible screen width
+                        if (bell.left > maxWidth || bell.left < 0) {
+                            bell.left = Math.floor(Math.random() * maxWidth);
+                        }
+                        if (bell.top + 230 > maxNeededTop) {
+                            maxNeededTop = bell.top + 230;
+                        }
+                        renderBell(bell);
+                    });
+
+                    // Make sure the container is tall enough to show all saved bells
+                    notesContainer.style.minHeight = maxNeededTop + 'px';
+                    saveBellsToStorage();
+                } else {
+                    notesContainer.style.minHeight = '60vh';
+                }
+            } catch (e) {
+                savedBells = [];
+            }
+        }
+
+        // Save the current list of bells to the browser under the active user's key
+        function saveBellsToStorage() {
+            try {
+                localStorage.setItem(getUserNotesKey(), JSON.stringify(savedBells));
+            } catch (e) {
+                // Ignore storage errors if private mode blocks saving
+            }
+        }
+
+        // Place the bell at a random spot, checking that it keeps space from other bells
+        function findOpenSpot(existingNotes) {
+            const bellWidth = 240;
+            const bellHeight = 230;
+            const containerWidth = Math.max(300, notesContainer.clientWidth);
+            
+            // Calculate how many columns fit across the screen
+            const cols = Math.max(1, Math.floor(containerWidth / bellWidth));
+            
+            // Expand the area downward automatically if you add lots of bells!
+            const neededRows = Math.ceil((existingNotes.length + 2) / cols);
+            const neededHeight = Math.max(notesContainer.clientHeight, neededRows * bellHeight);
+            notesContainer.style.minHeight = neededHeight + 'px';
+
+            const maxLeft = Math.max(10, containerWidth - bellWidth);
+            const maxTop = Math.max(10, neededHeight - bellHeight);
+
+            let bestLeft = 10;
+            let bestTop = 10;
+
+            // Try up to 100 times to find a completely open spot
+            for (let attempt = 0; attempt < 100; attempt++) {
+                const candidateLeft = Math.floor(Math.random() * maxLeft);
+                const candidateTop = Math.floor(Math.random() * maxTop);
+
+                let tooClose = false;
+                for (let i = 0; i < existingNotes.length; i++) {
+                    const otherLeft = parseFloat(existingNotes[i].style.left) || 0;
+                    const otherTop = parseFloat(existingNotes[i].style.top) || 0;
+                    
+                    // Check if they overlap (bells + swing room)
+                    if (Math.abs(candidateLeft - otherLeft) < bellWidth && Math.abs(candidateTop - otherTop) < bellHeight) {
+                        tooClose = true;
+                        break;
+                    }
+                }
+
+                if (!tooClose) {
+                    return { left: candidateLeft, top: candidateTop };
+                }
+            }
+
+            // Fallback: place in the next open slot below so they NEVER stack on top of each other
+            const index = existingNotes.length;
+            const row = Math.floor(index / cols);
+            const col = index % cols;
+            bestLeft = col * bellWidth + 10;
+            bestTop = row * bellHeight + 10;
+            notesContainer.style.minHeight = ((row + 1) * bellHeight + 40) + 'px';
+
+            return { left: bestLeft, top: bestTop };
+        }
+
+        // Function to create and show a new note
+        function addNote() {
+            // Get what the user typed and remove extra spaces
+            const text = noteInput.value.trim();
+
+            // Stop if the box is empty
+            if (text === "") {
+                return;
+            }
+
+            // Pick a random Christmas symbol
+            const symbols = ['❄️', '🎁', '⭐', '⛄', '🔔', '🎅', '🦌'];
+            const randomSymbol = symbols[Math.floor(Math.random() * symbols.length)];
+
+            // Find a guaranteed open spot with plenty of space
+            const spot = findOpenSpot(notesContainer.children);
+
+            // Create bell object, display it, and save it
+            const newBellData = {
+                text: text,
+                symbol: randomSymbol,
+                left: spot.left,
+                top: spot.top
+            };
+
+            savedBells.push(newBellData);
+            saveBellsToStorage();
+            renderBell(newBellData);
+
+            // Clear the input box so you can type another note
+            noteInput.value = "";
+            noteInput.focus();
+        }
+
+        // Erase all saved bells when Clear All is clicked
+        clearBtn.addEventListener('click', function() {
+            savedBells = [];
+            saveBellsToStorage();
+            notesContainer.innerHTML = '';
         });
+
+        // Run addNote when the user clicks the Add button
+        addBtn.addEventListener('click', addNote);
+
+        // Also run addNote if the user presses the "Enter" key
+        noteInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                addNote();
+            }
+        });
+
+        // Restore active session if someone was already logged in, then load their bells
+        try {
+            const rememberedUser = localStorage.getItem(CURRENT_USER_KEY);
+            if (rememberedUser) {
+                currentUser = rememberedUser;
+            }
+        } catch (e) {}
+
+        updateAuthUI();
+        loadSavedBells();
     </script>
+
 </body>
 </html>

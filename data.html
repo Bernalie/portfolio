@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://tbaria.com/projects/persist.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mass for everyone</title>
+    <style>
+        /* Use a friendly, handwritten-style font that works on all computers */
+        body {
+            font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", cursive, sans-serif;
+            /* Christmas dark green background */
+            background-color: #0b3b24;
+            background-image: radial-gradient(#145c39 2px, transparent 2px);
+            background-size: 30px 30px;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Main Header Styling */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #ff4d4d; /* Festive Christmas Red */
+            text-shadow: 0 0 10px rgba(255, 77, 77, 0.8), 2px 2px 0px #ffffff;
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+        }
+
+        .welcome-msg {
+            color: #ffd700; /* Gold text */
+            font-size: 1.4rem;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
+            margin-top: 0;
+        }
+
+        /* Input Area - Styled like an Index Card */
+        .input-card {
+            background-color: #fffdf7; /* Off-white index card paper */
+            /* Blue horizontal lines and a red top line like a real index card */
+            background-image: 
+                linear-gradient(to bottom, transparent 29px, #a8d1ff 30px);
+            background-size: 100% 30px;
+            border-top: 4px solid #ff4d4d;
+            border-radius: 12px;
+            padding: 20px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            display: flex;
+            gap: 10px;
+            box-sizing: border-box;
+            margin-bottom: 30px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            font-family: inherit;
+            font-size: 1.2rem;
+            border: none;
+            background: transparent;
+            color: #1a1a1a;
+            outline: none;
+            padding: 5px;
+        }
+
+        input[type="text"]::placeholder {
+            color: #888888;
+        }
+
+        /* Festive Add Button */
+        button {
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background-color: #d42426; /* Christmas Red */
+            color: white;
+            border: 2px solid #ffd700; /* Gold border */
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(212, 36, 38, 0.6);
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #b01c1e;
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Secondary button for clearing saved notes */
+        .clear-btn {
+            background-color: #145c39; /* Christmas Green */
+            font-size: 0.95rem;
+            padding: 10px 14px;
+        }
+
+        .clear-btn:hover {
+            background-color: #0e4228;
+        }
+
+        /* User Account Bar (Sign Up, Log In, Log Out) */
+        .auth-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background-color: rgba(255, 253, 247, 0.12);
+            border: 2px solid #ffd700;
+            border-radius: 12px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+        }
+
+        .auth-bar input {
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 2px solid #ffd700;
+            background-color: #fffdf7;
+            color: #1a1a1a;
+            outline: none;
+        }
+
+        .auth-user-input {
+            width: 130px;
+        }
+
+        .auth-pin-input {
+            width: 85px;
+            text-align: center;
+        }
+
+        .auth-btn {
+            font-size: 0.95rem;
+            padding: 8px 14px;
+        }
+
+        .login-btn {
+            background-color: #145c39;
+        }
+
+        .login-btn:hover {
+            background-color: #0e4228;
+        }
+
+        .auth-status {
+            width: 100%;
+            text-align: center;
+            font-size: 0.95rem;
+            color: #ffd700;
+            margin-top: 2px;
+        }
+
+        /* Notes Container - Full screen area so bells can float anywhere */
+        .notes-line {
+            position: relative;
+            width: 100%;
+            min-height: 60vh;
+            max-width: 1200px;
+            margin-top: 10px;
+        }
+
+        /* Individual Note - Shaped and acting like a Christmas Bell */
+        .note-panel {
+            position: absolute;
+            /* Golden bell gradient */
+            background: linear-gradient(135deg, #fff3b0 0%, #ffd700 50%, #e6ac00 100%);
+            color: #4a1c00;
+            width: 200px;
+            min-height: 165px;
+            padding: 35px 20px 30px 20px;
+            
+            /* Bell silhouette using rounded corners */
+            border-radius: 110px 110px 25px 25px;
+            border: 3px solid #d42426; /* Festive red trim */
+            
+            font-size: 1.15rem;
+            font-weight: bold;
+            line-height: 1.4;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-wrap: break-word;
+            box-sizing: border-box;
+
+            /* Christmas Glowing Panel Effect */
+            box-shadow: 
+                0 0 20px rgba(255, 215, 0, 0.8),
+                0 0 30px rgba(212, 36, 38, 0.5);
+            
+            /* Swing from the top center like a real hanging bell */
+            transform-origin: top center;
+            
+            /* Fly in first, then float and swing gently forever */
+            animation: flyIn 0.8s ease-out, bellFloatAndSwing 4s ease-in-out 0.8s infinite;
+        }
+
+        /* Top loop of the bell */
+        .note-panel::before {
+            content: "";
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 14px;
+            border: 4px solid #ffd700;
+            border-radius: 50% 50% 0 0;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+
+        /* Clapper (the little ball at the bottom of the bell) */
+        .note-panel::after {
+            content: "";
+            position: absolute;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 24px;
+            background-color: #d42426; /* Christmas Red clapper */
+            border: 2px solid #ffd700;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+
+        /* Ring faster when you hover or tap the bell! */
+        .note-panel:hover {
+            animation: bellRingFast 0.4s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        /* Fly in from random starting coordinates (--startX, --startY) */
+        @keyframes flyIn {
+            0% { 
+                transform: translate(var(--startX, 0px), var(--startY, 0px)) scale(0.5); 
+                opacity: 0; 
+            }
+            100% { 
+                transform: translate(0px, 0px) scale(1); 
+                opacity: 1; 
+            }
+        }
+
+        /* Gentle bell floating up/down and swinging animation */
+        @keyframes bellFloatAndSwing {
+            0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+            25% { transform: translate(12px, -18px) rotate(6deg); }
+            50% { transform: translate(-8px, -25px) rotate(0deg); }
+            75% { transform: translate(-12px, -12px) rotate(-6deg); }
+        }
+
+        /* Fast ringing animation when hovered */
+        @keyframes bellRingFast {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(12deg); }
+            75% { transform: rotate(-12deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- App Title and Welcome Message -->
+    <header>
+        <h1>🎄 Mass for everyone 🎄</h1>
+        <p class="welcome-msg">Welcome to December</p>
+    </header>
+
+    <!-- User Account Section (Sign Up, Log In, Log Out) -->
+    <div class="auth-bar" id="authBar">
+        <div id="loggedOutControls" style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;">
+            <input type="text" id="usernameInput" class="auth-user-input" placeholder="Username" autocomplete="off">
+            <input type="password" id="pinInput" class="auth-pin-input" placeholder="4-digit PIN" maxlength="4" inputmode="numeric">
+            <button id="signupBtn" class="auth-btn">Sign Up</button>
+            <button id="loginBtn" class="auth-btn login-btn">Log In</button>
+        </div>
+
+        <div id="loggedInControls" style="display: none; gap: 12px; justify-content: center; align-items: center;">
+            <span id="welcomeUserText" style="color: #ffd700; font-weight: bold; font-size: 1.1rem;"></span>
+            <button id="logoutBtn" class="auth-btn">Log Out</button>
+        </div>
+
+        <div class="auth-status" id="authMessage">Log in or sign up to save your own bells!</div>
+    </div>
+
+    <!-- Index Card Input Box -->
+    <div class="input-card">
+        <input type="text" id="noteInput" placeholder="Write a festive note..." autocomplete="off">
+        <button id="addBtn">Add</button>
+        <button id="clearBtn" class="clear-btn" title="Erase all saved bells">Clear All</button>
+    </div>
+
+    <!-- Container where notes appear in a line -->
+    <div class="notes-line" id="notesContainer"></div>
+
+    <script>
+        // Grab the elements from the page
+        const noteInput = document.getElementById('noteInput');
+        const addBtn = document.getElementById('addBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const notesContainer = document.getElementById('notesContainer');
+
+        // Account elements
+        const usernameInput = document.getElementById('usernameInput');
+        const pinInput = document.getElementById('pinInput');
+        const signupBtn = document.getElementById('signupBtn');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const loggedOutControls = document.getElementById('loggedOutControls');
+        const loggedInControls = document.getElementById('loggedInControls');
+        const welcomeUserText = document.getElementById('welcomeUserText');
+        const authMessage = document.getElementById('authMessage');
+
+        // Base key names used to save accounts and notes in the browser
+        const USERS_DB_KEY = 'mass_for_everyone_users';
+        const CURRENT_USER_KEY = 'mass_for_everyone_active_user';
+        let currentUser = null;
+        let savedBells = [];
+
+        // Get the unique storage key for whoever is logged in
+        function getUserNotesKey() {
+            if (currentUser) {
+                return 'mass_for_everyone_bells_' + currentUser.toLowerCase();
+            }
+            return 'mass_for_everyone_bells_guest';
+        }
+
+        // Load saved user accounts (username -> 4-digit PIN)
+        function getUsersDatabase() {
+            try {
+                const raw = localStorage.getItem(USERS_DB_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        // Save user accounts back to localStorage
+        function saveUsersDatabase(users) {
+            try {
+                localStorage.setItem(USERS_DB_KEY, JSON.stringify(users));
+            } catch (e) {}
+        }
+
+        // Update the top account bar when someone logs in or out
+        function updateAuthUI() {
+            if (currentUser) {
+                loggedOutControls.style.display = 'none';
+                loggedInControls.style.display = 'flex';
+                welcomeUserText.textContent = '🎅 Signed in as: ' + currentUser;
+                authMessage.textContent = 'Your bells are saved to your account!';
+            } else {
+                loggedOutControls.style.display = 'flex';
+                loggedInControls.style.display = 'none';
+                welcomeUserText.textContent = '';
+                authMessage.textContent = 'Guest mode: Log in or sign up for your own private bell board!';
+            }
+        }
+
+        // Sign Up button action
+        signupBtn.addEventListener('click', function() {
+            const username = usernameInput.value.trim();
+            const pin = pinInput.value.trim();
+
+            if (!username) {
+                authMessage.textContent = '⚠️ Please type a username first.';
+                return;
+            }
+            if (!/^\d{4}$/.test(pin)) {
+                authMessage.textContent = '⚠️ Your PIN must be 4 numbers (like 1234).';
+                return;
+            }
+
+            const users = getUsersDatabase();
+            const lowerUser = username.toLowerCase();
+
+            if (users[lowerUser]) {
+                authMessage.textContent = '⚠️ That username is already taken! Try logging in.';
+                return;
+            }
+
+            // Save new user and log them in
+            users[lowerUser] = { displayName: username, pin: pin };
+            saveUsersDatabase(users);
+
+            currentUser = username;
+            try { localStorage.setItem(CURRENT_USER_KEY, currentUser); } catch (e) {}
+
+            usernameInput.value = '';
+            pinInput.value = '';
+            updateAuthUI();
+            loadSavedBells();
+        });
+
+        // Log In button action
+        loginBtn.addEventListener('click', function() {
+            const username = usernameInput.value.trim();
+            const pin = pinInput.value.trim();
+
+            if (!username || !pin) {
+                authMessage.textContent = '⚠️ Enter your username and 4-digit PIN.';
+                return;
+            }
+
+            const users = getUsersDatabase();
+            const lowerUser = username.toLowerCase();
+            const account = users[lowerUser];
+
+            if (!account) {
+                authMessage.textContent = '⚠️ Account not found. Click Sign Up to create one!';
+                return;
+            }
+            if (account.pin !== pin) {
+                authMessage.textContent = '⚠️ Wrong 4-digit PIN! Try again.';
+                return;
+            }
+
+            // Log in successful
+            currentUser = account.displayName;
+            try { localStorage.setItem(CURRENT_USER_KEY, currentUser); } catch (e) {}
+
+            usernameInput.value = '';
+            pinInput.value = '';
+            updateAuthUI();
+            loadSavedBells();
+        });
+
+        // Log Out button action
+        logoutBtn.addEventListener('click', function() {
+            currentUser = null;
+            try { localStorage.removeItem(CURRENT_USER_KEY); } catch (e) {}
+            updateAuthUI();
+            loadSavedBells();
+        });
+
+        // Helper function to draw a bell on the screen
+        function renderBell(bellData) {
+            const newNote = document.createElement('div');
+            newNote.className = 'note-panel';
+            newNote.textContent = bellData.symbol + " " + bellData.text;
+
+            newNote.style.left = bellData.left + 'px';
+            newNote.style.top = bellData.top + 'px';
+
+            // Pick a random direction to fly in from
+            const randomX = (Math.random() - 0.5) * 600;
+            const randomY = (Math.random() - 0.5) * 400;
+            newNote.style.setProperty('--startX', randomX + 'px');
+            newNote.style.setProperty('--startY', randomY + 'px');
+
+            // Give each bell a slightly different start time so they don't all move together
+            newNote.style.animationDelay = '0s, ' + (0.8 + Math.random() * 1.5) + 's';
+
+            // Add the bell to the screen
+            notesContainer.appendChild(newNote);
+        }
+
+        // Load any saved bells when the page opens or switches users
+        function loadSavedBells() {
+            notesContainer.innerHTML = '';
+            savedBells = [];
+            try {
+                const stored = localStorage.getItem(getUserNotesKey());
+                if (stored) {
+                    savedBells = JSON.parse(stored);
+                    const maxWidth = Math.max(260, (notesContainer.clientWidth || window.innerWidth - 60) - 240);
+                    let maxNeededTop = 400;
+
+                    savedBells.forEach(function(bell) {
+                        // Make sure saved bells are inside the visible screen width
+                        if (bell.left > maxWidth || bell.left < 0) {
+                            bell.left = Math.floor(Math.random() * maxWidth);
+                        }
+                        if (bell.top + 230 > maxNeededTop) {
+                            maxNeededTop = bell.top + 230;
+                        }
+                        renderBell(bell);
+                    });
+
+                    // Make sure the container is tall enough to show all saved bells
+                    notesContainer.style.minHeight = maxNeededTop + 'px';
+                    saveBellsToStorage();
+                } else {
+                    notesContainer.style.minHeight = '60vh';
+                }
+            } catch (e) {
+                savedBells = [];
+            }
+        }
+
+        // Save the current list of bells to the browser under the active user's key
+        function saveBellsToStorage() {
+            try {
+                localStorage.setItem(getUserNotesKey(), JSON.stringify(savedBells));
+            } catch (e) {
+                // Ignore storage errors if private mode blocks saving
+            }
+        }
+
+        // Place the bell at a random spot, checking that it keeps space from other bells
+        function findOpenSpot(existingNotes) {
+            const bellWidth = 240;
+            const bellHeight = 230;
+            const containerWidth = Math.max(300, notesContainer.clientWidth);
+            
+            // Calculate how many columns fit across the screen
+            const cols = Math.max(1, Math.floor(containerWidth / bellWidth));
+            
+            // Expand the area downward automatically if you add lots of bells!
+            const neededRows = Math.ceil((existingNotes.length + 2) / cols);
+            const neededHeight = Math.max(notesContainer.clientHeight, neededRows * bellHeight);
+            notesContainer.style.minHeight = neededHeight + 'px';
+
+            const maxLeft = Math.max(10, containerWidth - bellWidth);
+            const maxTop = Math.max(10, neededHeight - bellHeight);
+
+            let bestLeft = 10;
+            let bestTop = 10;
+
+            // Try up to 100 times to find a completely open spot
+            for (let attempt = 0; attempt < 100; attempt++) {
+                const candidateLeft = Math.floor(Math.random() * maxLeft);
+                const candidateTop = Math.floor(Math.random() * maxTop);
+
+                let tooClose = false;
+                for (let i = 0; i < existingNotes.length; i++) {
+                    const otherLeft = parseFloat(existingNotes[i].style.left) || 0;
+                    const otherTop = parseFloat(existingNotes[i].style.top) || 0;
+                    
+                    // Check if they overlap (bells + swing room)
+                    if (Math.abs(candidateLeft - otherLeft) < bellWidth && Math.abs(candidateTop - otherTop) < bellHeight) {
+                        tooClose = true;
+                        break;
+                    }
+                }
+
+                if (!tooClose) {
+                    return { left: candidateLeft, top: candidateTop };
+                }
+            }
+
+            // Fallback: place in the next open slot below so they NEVER stack on top of each other
+            const index = existingNotes.length;
+            const row = Math.floor(index / cols);
+            const col = index % cols;
+            bestLeft = col * bellWidth + 10;
+            bestTop = row * bellHeight + 10;
+            notesContainer.style.minHeight = ((row + 1) * bellHeight + 40) + 'px';
+
+            return { left: bestLeft, top: bestTop };
+        }
+
+        // Function to create and show a new note
+        function addNote() {
+            // Get what the user typed and remove extra spaces
+            const text = noteInput.value.trim();
+
+            // Stop if the box is empty
+            if (text === "") {
+                return;
+            }
+
+            // Pick a random Christmas symbol
+            const symbols = ['❄️', '🎁', '⭐', '⛄', '🔔', '🎅', '🦌'];
+            const randomSymbol = symbols[Math.floor(Math.random() * symbols.length)];
+
+            // Find a guaranteed open spot with plenty of space
+            const spot = findOpenSpot(notesContainer.children);
+
+            // Create bell object, display it, and save it
+            const newBellData = {
+                text: text,
+                symbol: randomSymbol,
+                left: spot.left,
+                top: spot.top
+            };
+
+            savedBells.push(newBellData);
+            saveBellsToStorage();
+            renderBell(newBellData);
+
+            // Clear the input box so you can type another note
+            noteInput.value = "";
+            noteInput.focus();
+        }
+
+        // Erase all saved bells when Clear All is clicked
+        clearBtn.addEventListener('click', function() {
+            savedBells = [];
+            saveBellsToStorage();
+            notesContainer.innerHTML = '';
+        });
+
+        // Run addNote when the user clicks the Add button
+        addBtn.addEventListener('click', addNote);
+
+        // Also run addNote if the user presses the "Enter" key
+        noteInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                addNote();
+            }
+        });
+
+        // Restore active session if someone was already logged in, then load their bells
+        try {
+            const rememberedUser = localStorage.getItem(CURRENT_USER_KEY);
+            if (rememberedUser) {
+                currentUser = rememberedUser;
+            }
+        } catch (e) {}
+
+        updateAuthUI();
+        loadSavedBells();
+    </script>
+
+</body>
+</html>
